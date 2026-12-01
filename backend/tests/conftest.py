@@ -20,6 +20,11 @@ def momento(texto: str) -> datetime:
 
 @pytest.fixture(autouse=True)
 def entorno(tmp_path, monkeypatch):
+    # Aislamiento: ignorar cualquier FAMILYHUB_* del entorno (p. ej. /etc/familyhub.env cargado por actualizar.sh)
+    import os
+
+    for nombre in [n for n in os.environ if n.startswith("FAMILYHUB_")]:
+        monkeypatch.delenv(nombre)
     monkeypatch.setenv("FAMILYHUB_DB", str(tmp_path / "test.db"))
     monkeypatch.setenv("FAMILYHUB_PIN_INICIAL", PIN)
     monkeypatch.setenv("FAMILYHUB_SEMILLA", "real")

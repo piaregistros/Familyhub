@@ -91,7 +91,7 @@ echo "CT $CTID con IP: ${IPCT:-<sin IP todavía>}"
 # --- 2. Git y clave de despliegue ---
 pct exec "$CTID" -- bash -s <<'EOF'
 set -euo pipefail
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 LANG=C.UTF-8
 apt-get update -qq
 apt-get install -y -qq git openssh-client curl ca-certificates >/dev/null
 install -d -m 700 /root/.ssh
@@ -125,7 +125,7 @@ if ! pct exec "$CTID" -- git ls-remote "$REPO" >/dev/null 2>&1; then
 fi
 
 # --- 4. Código e instalación ---
-pct exec "$CTID" -- env REPO="$REPO" bash -s <<'EOF'
+pct exec "$CTID" -- env REPO="$REPO" LC_ALL=C.UTF-8 LANG=C.UTF-8 bash -s <<'EOF'
 set -euo pipefail
 if [ -d /opt/familyhub/.git ]; then
   cd /opt/familyhub && git fetch -q origin && git checkout -q main && git merge --ff-only -q origin/main
@@ -139,6 +139,14 @@ echo ">>> Listo. CT $CTID · IP $IPCT · puerto 8080. En casa: http://$IPCT:8080
 echo ">>> Siguiente paso: publicar https://familia.cainca.ovh (bloque 3)."
 DEPLOY
 ```
+
+> **Si la instalación se para** (sin Internet, sin espacio, un test que falla…), dice en qué paso y por qué.
+> Arréglalo y vuelve a pegar el bloque 2 (o solo
+> `pct exec 108 -- bash -c 'cd /opt/familyhub && git pull --ff-only && bash deploy/instalar.sh'`): es repetible, no
+> borra datos y conserva `/etc/familyhub.env`. Mientras tanto el PIN inicial está en esa línea
+> `FAMILYHUB_PIN_INICIAL` (`pct exec 108 -- grep PIN_INICIAL /etc/familyhub.env`), y al terminar bien se muestra.
+> Node.js se instala desde el repositorio oficial de NodeSource (Node 22) y, si falla, desde nodejs.org; el script
+> comprueba `node -v` y `npm -v` antes de seguir.
 
 > Si sale `Servicio: failed`, pega la salida de `pct exec 108 -- journalctl -u familyhub -n 50 --no-pager`.
 
