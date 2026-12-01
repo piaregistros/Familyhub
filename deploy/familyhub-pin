@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Cambia el PIN de adulto desde la consola del contenedor (por si se olvida). Uso: familyhub-pin
+set -euo pipefail
+set -a; . /etc/familyhub.env; set +a
+cd /opt/familyhub/backend
+exec runuser -u familyhub -- env FAMILYHUB_DB="$FAMILYHUB_DB" venv/bin/python -m app.cli pin

@@ -1,0 +1,9 @@
+[Unit]
+Description=Family Hub: copia de seguridad (SQLite + JSON)
+
+[Service]
+Type=oneshot
+User=familyhub
+Group=familyhub
+EnvironmentFile=/etc/familyhub.env
+ExecStart=/opt/familyhub/deploy/copia.sh
