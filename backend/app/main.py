@@ -1,0 +1,374 @@
+"""API REST de Family Hub y servidor de la interfaz ya compilada (``dist/``), todo en un único servicio."""
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import asynccontextmanager
+from datetime import date
+from typing import Any
+
+from fastapi import Body, Depends, FastAPI, Query, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
+
+from . import auth, config, copias, estado, reglas, reloj
+from .db import conectar, migrar, transaccion, version_esquema
+from .semilla import sembrar_si_vacia
+
+VERSION = "1.0.0"
+
+
+def preparar_base() -> None:
+    conn = conectar()
+    try:
+        migrar(conn)
+        with transaccion(conn):
+            sembrar_si_vacia(conn, config.semilla())
+            auth.asegurar_pin_inicial(conn)
+            auth.secreto(conn)
+    finally:
+        conn.close()
+
+
+@asynccontextmanager
+async def ciclo(_: FastAPI):
+    preparar_base()
+    yield
+
+
+app = FastAPI(title="Family Hub", version=VERSION, lifespan=ciclo, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+
+
+# --------------------------------------------------------------------------- infraestructura
+
+def get_conn() -> Iterator[sqlite3.Connection]:
+    conn = conectar()
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
+def ip_cliente(request: Request) -> str:
+    return (
+        request.headers.get("cf-connecting-ip")
+        or (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        or (request.client.host if request.client else "desconocida")
+    )
+
+
+def es_adulto(request: Request, conn: sqlite3.Connection) -> dict | None:
+    return auth.token_valido(conn, request.cookies.get(auth.COOKIE))
+
+
+def requiere_adulto(request: Request, conn: sqlite3.Connection = Depends(get_conn)) -> sqlite3.Connection:
+    if not es_adulto(request, conn):
+        raise auth.PinError("Hace falta el PIN de adulto", 401)
+    return conn
+
+
+@app.exception_handler(reglas.ErrorRegla)
+async def _error_regla(_: Request, exc: reglas.ErrorRegla):
+    return JSONResponse({"detail": exc.mensaje}, status_code=exc.estado)
+
+
+@app.exception_handler(auth.PinError)
+async def _error_pin(_: Request, exc: auth.PinError):
+    return JSONResponse({"detail": exc.mensaje, "pin": True}, status_code=exc.estado)
+
+
+@app.middleware("http")
+async def cabeceras(request: Request, call_next):
+    # Protección CSRF sencilla: toda escritura en la API debe llevar esta cabecera (un formulario de otra web no puede).
+    if request.url.path.startswith("/api/") and request.method not in ("GET", "HEAD", "OPTIONS"):
+        if request.headers.get("x-familyhub") != "1":
+            return JSONResponse({"detail": "Petición no permitida"}, status_code=403)
+    respuesta = await call_next(request)
+    respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
+    respuesta.headers.setdefault("Referrer-Policy", "same-origin")
+    if request.url.path.startswith("/api/"):
+        respuesta.headers.setdefault("Cache-Control", "no-store")
+    return respuesta
+
+
+def _ok(**extra: Any) -> dict:
+    return {"ok": True, **extra}
+
+
+# --------------------------------------------------------------------------- lectura
+
+@app.get("/api/salud")
+def salud(conn: sqlite3.Connection = Depends(get_conn)):
+    conn.execute("SELECT 1").fetchone()
+    return {"ok": True, "version": VERSION, "esquema": conn.execute("PRAGMA user_version").fetchone()[0], "esquema_esperado": version_esquema()}
+
+
+@app.get("/api/revision")
+def ver_revision(conn: sqlite3.Connection = Depends(get_conn)):
+    from .db import revision
+
+    return {"revision": revision(conn), "hoy": reloj.hoy().isoformat()}
+
+
+@app.get("/api/estado")
+def ver_estado(request: Request, semana: str | None = None, conn: sqlite3.Connection = Depends(get_conn)):
+    dia = None
+    if semana:
+        try:
+            dia = date.fromisoformat(semana)
+        except ValueError:
+            raise reglas.ErrorRegla("La semana debe ser una fecha AAAA-MM-DD") from None
+    return estado.estado(conn, dia, adulto=bool(es_adulto(request, conn)))
+
+
+@app.get("/api/movimientos")
+def ver_movimientos(miembro_id: str | None = None, limite: int = Query(100, ge=1, le=500), conn: sqlite3.Connection = Depends(get_conn)):
+    return estado.movimientos(conn, miembro_id, limite)
+
+
+@app.get("/api/canjes")
+def ver_canjes(miembro_id: str | None = None, limite: int = Query(100, ge=1, le=500), conn: sqlite3.Connection = Depends(get_conn)):
+    return estado.canjes(conn, miembro_id, limite)
+
+
+# --------------------------------------------------------------------------- PIN de adulto
+
+@app.get("/api/adulto")
+def ver_adulto(request: Request, conn: sqlite3.Connection = Depends(get_conn)):
+    sesion = es_adulto(request, conn)
+    return {"activo": bool(sesion), "expira": sesion["expira"] if sesion else None, "pin_configurado": auth.pin_configurado(conn)}
+
+
+@app.post("/api/adulto")
+def entrar_adulto(request: Request, response: Response, datos: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)):
+    auth.comprobar_pin(conn, str(datos.get("pin", "")), ip_cliente(request))
+    token = auth.crear_token(conn)
+    response.set_cookie(
+        auth.COOKIE, token, max_age=config.minutos_sesion_adulto() * 60, httponly=True,
+        samesite="strict", secure=config.cookie_segura(), path="/",
+    )
+    return _ok(minutos=config.minutos_sesion_adulto(), pin_inicial=auth.pin_es_inicial(conn))
+
+
+@app.delete("/api/adulto")
+def salir_adulto(response: Response):
+    response.delete_cookie(auth.COOKIE, path="/")
+    return _ok()
+
+
+@app.put("/api/adulto/pin")
+def cambiar_pin(request: Request, response: Response, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    auth.comprobar_pin(conn, str(datos.get("actual", "")), ip_cliente(request))
+    with transaccion(conn):
+        auth.establecer_pin(conn, str(datos.get("nuevo", "")))
+    response.set_cookie(
+        auth.COOKIE, auth.crear_token(conn), max_age=config.minutos_sesion_adulto() * 60, httponly=True,
+        samesite="strict", secure=config.cookie_segura(), path="/",
+    )
+    return _ok()
+
+
+# --------------------------------------------------------------------------- tareas (marcar: abierto)
+
+@app.post("/api/tareas/{tarea_id}/marcar")
+def marcar(tarea_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        resultado = reglas.marcar_tarea(conn, tarea_id, bool(datos.get("hecha")))
+    return _ok(**resultado)
+
+
+@app.post("/api/rutinas/reiniciar")
+def reiniciar(conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(reiniciadas=reglas.reiniciar_rutinas_hoy(conn))
+
+
+@app.post("/api/tareas")
+def nueva_tarea(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(id=reglas.crear_tarea(conn, datos))
+
+
+@app.put("/api/tareas/{tarea_id}")
+def cambiar_tarea(tarea_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.editar_tarea(conn, tarea_id, datos)
+    return _ok()
+
+
+@app.delete("/api/tareas/{tarea_id}")
+def borrar_tarea(tarea_id: str, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.eliminar_tarea(conn, tarea_id)
+    return _ok()
+
+
+# --------------------------------------------------------------------------- miembros y puntos
+
+@app.post("/api/miembros")
+def nuevo_miembro(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(id=reglas.crear_miembro(conn, datos))
+
+
+@app.put("/api/miembros/{miembro_id}")
+def cambiar_miembro(miembro_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.editar_miembro(conn, miembro_id, datos)
+    return _ok()
+
+
+@app.delete("/api/miembros/{miembro_id}")
+def borrar_miembro(miembro_id: str, destino: str | None = None, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(**reglas.eliminar_miembro(conn, miembro_id, destino))
+
+
+@app.post("/api/movimientos")
+def ajuste(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    puntos = datos.get("puntos")
+    if isinstance(puntos, bool) or not isinstance(puntos, int):
+        raise reglas.ErrorRegla("El ajuste debe ser un número entero")
+    with transaccion(conn):
+        return _ok(id=reglas.ajustar_puntos(conn, str(datos.get("miembro_id", "")), puntos, str(datos.get("nota", ""))))
+
+
+# --------------------------------------------------------------------------- recompensas
+
+@app.post("/api/recompensas")
+def nueva_recompensa(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(id=reglas.crear_recompensa(conn, datos))
+
+
+@app.put("/api/recompensas/{recompensa_id}")
+def cambiar_recompensa(recompensa_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.editar_recompensa(conn, recompensa_id, datos)
+    return _ok()
+
+
+@app.delete("/api/recompensas/{recompensa_id}")
+def borrar_recompensa(recompensa_id: str, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.eliminar_recompensa(conn, recompensa_id)
+    return _ok()
+
+
+@app.post("/api/canjes")
+def nuevo_canje(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(**reglas.canjear(conn, str(datos.get("recompensa_id", "")), str(datos.get("miembro_id", ""))))
+
+
+@app.post("/api/canjes/{canje_id}/anular")
+def anular(canje_id: int, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.anular_canje(conn, canje_id)
+    return _ok()
+
+
+# --------------------------------------------------------------------------- menús
+
+@app.put("/api/opciones/desayuno")
+def opciones_desayuno(datos: list[dict] = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.guardar_opciones(conn, "opcion_desayuno", datos)
+    return _ok()
+
+
+@app.put("/api/opciones/cena")
+def opciones_cena(datos: list[dict] = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.guardar_opciones(conn, "opcion_cena", datos)
+    return _ok()
+
+
+@app.put("/api/desayunos")
+def desayuno(datos: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        reglas.elegir_desayuno(conn, str(datos.get("miembro_id", "")), str(datos.get("opcion_id", "")), datos.get("fecha"))
+    return _ok()
+
+
+@app.put("/api/cenas")
+def cena(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.planificar_cena(conn, str(datos.get("fecha", "")), datos.get("opcion_id"))
+    return _ok()
+
+
+# --------------------------------------------------------------------------- agenda
+
+@app.get("/api/eventos")
+def ver_eventos(desde: str, hasta: str, conn: sqlite3.Connection = Depends(get_conn)):
+    return [dict(f) for f in conn.execute(
+        "SELECT * FROM evento WHERE fecha BETWEEN ? AND ? ORDER BY fecha, COALESCE(hora_inicio, '00:00')", (desde, hasta)
+    )]
+
+
+@app.post("/api/eventos")
+def nuevo_evento(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(id=reglas.crear_evento(conn, datos))
+
+
+@app.put("/api/eventos/{evento_id}")
+def cambiar_evento(evento_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.editar_evento(conn, evento_id, datos)
+    return _ok()
+
+
+@app.delete("/api/eventos/{evento_id}")
+def borrar_evento(evento_id: str, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        reglas.eliminar_evento(conn, evento_id)
+    return _ok()
+
+
+# --------------------------------------------------------------------------- disposición, copias
+
+@app.put("/api/disposicion")
+def disposicion(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return reglas.guardar_disposicion(conn, datos)
+
+
+@app.get("/api/exportar")
+def exportar(conn: sqlite3.Connection = Depends(requiere_adulto)):
+    nombre = f"familyhub-{reloj.hoy().isoformat()}.json"
+    return JSONResponse(copias.exportar(conn), headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+@app.post("/api/importar")
+def importar(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(cuentas=copias.importar(conn, datos))
+
+
+@app.post("/api/importar-navegador")
+def importar_navegador(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    copia = copias.convertir_navegador(datos)
+    with transaccion(conn):
+        return _ok(cuentas=copias.importar(conn, copia))
+
+
+# --------------------------------------------------------------------------- interfaz (SPA)
+
+@app.api_route("/api/{resto:path}", methods=["GET", "POST", "PUT", "DELETE"], include_in_schema=False)
+def api_no_encontrada(resto: str):
+    return JSONResponse({"detail": "No encontrado"}, status_code=404)
+
+
+@app.get("/{ruta:path}", include_in_schema=False)
+def interfaz(ruta: str):
+    base = config.static_dir().resolve()
+    if ruta:
+        candidato = (base / ruta).resolve()
+        if candidato.is_file() and base in candidato.parents:
+            cache = "public, max-age=31536000, immutable" if ruta.startswith("assets/") else "no-cache"
+            return FileResponse(candidato, headers={"Cache-Control": cache})
+    indice = base / "index.html"
+    if indice.is_file():
+        return FileResponse(indice, headers={"Cache-Control": "no-cache"})
+    return JSONResponse({"detail": "Interfaz sin compilar: ejecuta `npm run build`"}, status_code=503)
