@@ -1,0 +1,115 @@
+/* Family Hub 1.0: estilos añadidos (PIN, agenda semanal, historial) y mejoras de accesibilidad.
+   Se cargan después de App.css y solo amplían o corrigen. */
+
+/* Tamaños mínimos legibles en tablet/panel de pared (antes había textos de 8–10 px). */
+.chore-text strong, .event-info strong, .breakfast-option strong, .reward-card h3 { font-size: 14px; }
+.chore-text small, .event-info small, .chore-points, .reward-card p, .routine-label, .routine-progress-text,
+.member-details small, .calendar-sync-status, .calendar-sync-help, .calendar-sync-error, .calendar-sync-caption,
+.config-field, .config-check, .config-card-heading p, .config-add, .config-delete, .config-points, .config-empty,
+.daily-reset-button, .redeem-button, .calendar-action, .calendar-disconnect, .week-day span, .dinner-option small,
+.event-time, .count-badge { font-size: 12px; }
+.member-details strong { font-size: 15px; }
+.config-field input, .config-field select { height: 40px; font-size: 14px; }
+.chore-toggle { flex-basis: 30px; width: 30px; height: 30px; border-radius: 9px; font-size: 16px; }
+.dinner-option { min-height: 58px; }
+.dinner-option span { font-size: 20px; }
+
+/* Foco visible para teclado */
+:focus-visible { outline: 3px solid #2f7d4c; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+
+.skip-link { position: absolute; top: -40px; left: 12px; z-index: 50; padding: 8px 12px; border-radius: 8px; background: #21362c; color: #fff; }
+.skip-link:focus { top: 8px; }
+
+.brand-button { border: 0; background: transparent; cursor: pointer; padding: 0; }
+.bg-rose-500 { background: #ffe8ee; }
+.bg-sky-500 { background: #e4f5fd; }
+
+.loading-screen { display: grid; min-height: 100vh; place-content: center; justify-items: center; gap: 12px; color: #5d6d63; }
+
+/* Avisos flotantes */
+.notice.toast { position: fixed; z-index: 30; right: 18px; bottom: 18px; left: auto; max-width: min(460px, calc(100% - 36px)); margin: 0; box-shadow: 0 10px 30px #1f362a30; font-size: 14px; }
+.notice.offline { width: min(1120px, calc(100% - 48px)); margin: 16px auto 0; }
+.legacy-banner { flex-wrap: wrap; width: min(1120px, calc(100% - 48px)); margin: 16px auto 0; background: #fff8e6; color: #6f5418; font-size: 14px; }
+.legacy-banner button { font-size: 12px; }
+.legacy-banner .config-add { margin-left: auto; }
+
+/* Diálogo de PIN */
+.pin-dialog { width: min(360px, calc(100% - 32px)); padding: 26px; border: 0; border-radius: 18px; box-shadow: 0 20px 60px #1f362a40; text-align: center; }
+.pin-dialog::backdrop { background: #1f362a66; backdrop-filter: blur(3px); }
+.pin-dialog h2 { margin: 6px 0; font-size: 20px; }
+.pin-dialog p { color: #6c7b72; font-size: 14px; }
+.pin-lock { font-size: 34px; }
+.pin-field { margin: 14px auto 8px; text-align: left; }
+.pin-field input { height: 52px; font-size: 26px; letter-spacing: 8px; text-align: center; }
+.pin-error { color: #a14c40 !important; font-weight: 700; }
+.pin-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.pin-actions button { min-height: 44px; padding: 0 20px; font-size: 14px; }
+
+/* Agenda semanal */
+.week-nav { display: flex; align-items: center; gap: 8px; margin: -6px 0 12px; }
+.week-nav strong { flex: 1; color: #405047; font-size: 14px; text-align: center; }
+.week-nav button { min-width: 40px; min-height: 36px; border: 1px solid #dfe9e0; border-radius: 9px; background: #fff; color: #477956; cursor: pointer; font-size: 18px; font-weight: 700; }
+.week-nav .week-today { font-size: 12px; }
+.agenda-week { display: grid; gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }
+.agenda-day { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 8px 6px; border-radius: 10px; }
+.agenda-day.is-today { background: #f0f8f1; box-shadow: inset 3px 0 0 #5da473; }
+.agenda-day.is-past { opacity: .6; }
+.agenda-day-label { display: grid; align-content: start; gap: 1px; color: #6f7e74; font-size: 12px; }
+.agenda-day-label strong { color: #405047; font-size: 13px; }
+.agenda-day-label em { color: #2f7d4c; font-size: 11px; font-style: normal; font-weight: 700; }
+.agenda-empty { margin: 0; color: #b4beb7; }
+.agenda-day .event-item { grid-template-columns: 70px 10px 1fr; min-height: 0; }
+.agenda-day .event-info { padding-bottom: 6px; }
+.week-day.is-today span { color: #2f7d4c; font-weight: 700; }
+
+.points-total.muted { background: #f3f5f2; color: #7b8980; }
+
+/* Historial */
+.balance-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.balance-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 12px 14px; border: 1px solid #e8ede8; border-radius: 14px; background: #fff; }
+.balance-card span { grid-row: span 2; font-size: 26px; }
+.balance-card em { color: #438059; font-style: normal; font-weight: 700; }
+.ledger { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ledger th { padding: 8px 6px; border-bottom: 2px solid #edf1ed; color: #75847a; font-size: 12px; text-align: left; }
+.ledger td { padding: 9px 6px; border-bottom: 1px solid #f0f3f0; color: #405047; vertical-align: top; }
+.ledger .num { text-align: right; white-space: nowrap; font-weight: 700; }
+.ledger .pos { color: #2f7d4c; }
+.ledger .neg { color: #a14c40; }
+.ledger-type { display: inline-block; margin-right: 4px; padding: 2px 7px; border-radius: 20px; background: #f0f3f0; color: #5f6f65; font-size: 11px; font-weight: 700; }
+.ledger-type.t-tarea { background: #e9f6ec; color: #2f7d4c; }
+.ledger-type.t-canje { background: #fff3dc; color: #8a6116; }
+.ledger-type.t-ajuste { background: #eef4ff; color: #3f6299; }
+.ledger-type.t-deshacer, .ledger-type.t-anulacion_canje { background: #fff0ed; color: #a14c40; }
+
+/* Config */
+.config-group + .config-group { margin-top: 14px; }
+.config-group h4 { margin: 0 0 8px; color: #506257; font-size: 14px; }
+.grow-text { flex: 1; min-width: 0; color: #435449; font-size: 14px; align-self: center; }
+.config-item.is-cancelled { opacity: .55; text-decoration: line-through; }
+.delete-panel { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: end; gap: 9px; padding: 10px; border: 1px solid #f0dfda; border-radius: 10px; background: #fff8f6; }
+.save-row { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.save-row.left { justify-content: flex-start; }
+.unsaved { color: #8a6116; font-size: 12px; font-weight: 700; }
+.config-hint { margin: 8px 0 0; color: #87948b; font-size: 12px; }
+.legacy-box { margin-top: 14px; padding: 12px; border: 1px dashed #e3c77d; border-radius: 11px; background: #fffaf0; color: #5f4a17; font-size: 14px; }
+.legacy-box p { margin: 0; }
+.locked { max-width: 420px; margin: 40px auto; text-align: center; }
+.config-card .notice { margin: 0 0 12px; }
+
+/* Botones táctiles cómodos en tablet */
+.config-add, .config-delete, .daily-reset-button, .redeem-button { min-height: 40px; }
+
+@media (max-width: 620px) {
+  .ledger { font-size: 13px; }
+  .agenda-day { grid-template-columns: 52px 1fr; }
+  .agenda-day .event-item { grid-template-columns: 56px 10px 1fr; }
+  .notice.toast { right: 12px; bottom: 12px; left: 12px; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Las recompensas ocupan todo el ancho en el modo de dos columnas */
+.dashboard-layout.columns-2 > .rewards-panel { grid-column: 1 / -1; }

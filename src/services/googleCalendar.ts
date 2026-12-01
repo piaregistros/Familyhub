@@ -1,6 +1,7 @@
 export interface GoogleCalendarEvent {
   id: string;
   title: string;
+  /** AAAA-MM-DD. Si startTime está vacío, es un evento de todo el día. */
   date: string;
   startTime: string;
   endTime: string;
@@ -112,21 +113,32 @@ export async function requestGoogleCalendarAccessToken(clientId: string): Promis
   });
 }
 
-function localDayBounds(date: Date) {
-  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+function localRangeBounds(desde: string, hasta: string) {
+  const [a1, m1, d1] = desde.split('-').map(Number);
+  const [a2, m2, d2] = hasta.split('-').map(Number);
+  const start = new Date(a1, m1 - 1, d1);
+  const end = new Date(a2, m2 - 1, d2 + 1);
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
 function formatLocalTime(value: string) {
-  return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+  return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
 }
 
-export async function fetchTodayGoogleCalendarEvents(
+function localDateKey(value: string) {
+  const date = new Date(value);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/** Eventos del calendario principal entre dos fechas AAAA-MM-DD (incluidas). Solo lectura. */
+export async function fetchGoogleCalendarEvents(
   accessToken: string,
-  date = new Date(),
+  desde: string,
+  hasta: string,
 ): Promise<GoogleCalendarEvent[]> {
-  const bounds = localDayBounds(date);
+  const bounds = localRangeBounds(desde, hasta);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const events: GoogleApiEvent[] = [];
   let pageToken: string | undefined;
@@ -159,23 +171,17 @@ export async function fetchTodayGoogleCalendarEvents(
 
   return events.flatMap((event) => {
     if (!event.id || event.status === 'cancelled' || !event.start || !event.end) return [];
-    const allDay = Boolean(event.start.date && event.end.date);
+    const title = event.summary?.trim() || 'Evento sin título';
+    if (event.start.date) {
+      return [{ id: `google-${event.id}`, title, date: event.start.date, startTime: '', endTime: '' }];
+    }
     const startDateTime = event.start.dateTime;
     const endDateTime = event.end.dateTime;
-    if (allDay) {
-      return [{
-        id: `google-${event.id}`,
-        title: event.summary?.trim() || 'Evento sin título',
-        date: 'Hoy',
-        startTime: 'Todo el día',
-        endTime: '',
-      }];
-    }
     if (!startDateTime || !endDateTime) return [];
     return [{
       id: `google-${event.id}`,
-      title: event.summary?.trim() || 'Evento sin título',
-      date: 'Hoy',
+      title,
+      date: localDateKey(startDateTime),
       startTime: formatLocalTime(startDateTime),
       endTime: formatLocalTime(endDateTime),
     }];
