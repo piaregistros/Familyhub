@@ -1,5 +1,5 @@
 // Cliente de la API. Todas las escrituras llevan la cabecera X-Familyhub (protección CSRF del backend).
-import type { Canje, Disposicion, Estado, Movimiento, Opcion } from './types/family';
+import type { Canje, Disposicion, Estado, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato } from './types/family';
 
 export class ApiError extends Error {
   status: number;
@@ -85,4 +85,26 @@ export const api = {
   exportar: () => peticion<Datos>('GET', '/api/exportar'),
   importar: (copia: unknown) => peticion<Ok>('POST', '/api/importar', copia),
   importarNavegador: (datos: Record<string, unknown>) => peticion<Ok>('POST', '/api/importar-navegador', datos),
+
+  // Planificador de comidas
+  menu: (semana?: string) => peticion<MenuSemana>('GET', `/api/menu${semana ? `?semana=${semana}` : ''}`),
+  planificarMenu: (fecha: string, momento: Momento, platoId: string | null, porPersona?: Record<string, string | null>) =>
+    peticion<Ok>('PUT', '/api/menu', { fecha, momento, plato_id: platoId, ...(porPersona ? { por_persona: porPersona } : {}) }),
+  presencia: (fecha: string, miembroId: string, momento: Momento, enCasa: boolean) =>
+    peticion<Ok>('PUT', '/api/menu/presencia', { fecha, miembro_id: miembroId, momento, en_casa: enCasa }),
+  copiarSemanaAnterior: (semana: string, sobrescribir = false) =>
+    peticion<Ok & { copiados: number }>('POST', '/api/menu/copiar-semana-anterior', { semana, sobrescribir }),
+  platos: () => peticion<Plato[]>('GET', '/api/platos'),
+  crearPlato: (datos: Datos) => peticion<Ok & { id: string }>('POST', '/api/platos', datos),
+  editarPlato: (id: string, datos: Datos) => peticion<Ok>('PUT', `/api/platos/${encodeURIComponent(id)}`, datos),
+  borrarPlato: (id: string) => peticion<Ok>('DELETE', `/api/platos/${encodeURIComponent(id)}`),
+
+  compra: (semana?: string) => peticion<ListaCompra>('GET', `/api/compra${semana ? `?semana=${semana}` : ''}`),
+  anadirCompra: (datos: Datos) => peticion<Ok & { id: string }>('POST', '/api/compra', datos),
+  marcarCompra: (semana: string, clave: string, comprado: boolean) =>
+    peticion<Ok>('PUT', '/api/compra/marcar', { semana, clave, comprado }),
+  quitarCompra: (semana: string, clave: string) => peticion<Ok>('POST', '/api/compra/quitar', { semana, clave }),
+  limpiarCompra: (semana: string) => peticion<Ok & { quitados: number }>('POST', '/api/compra/limpiar', { semana }),
+
+  pantalla: () => peticion<Pantalla>('GET', '/api/pantalla'),
 };
