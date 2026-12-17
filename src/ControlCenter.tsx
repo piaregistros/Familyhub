@@ -18,7 +18,7 @@ const SECCIONES: Record<Seccion, string> = {
   tareas: 'Rutinas',
   agenda: 'Agenda familiar',
   desayuno: 'Desayunos',
-  cena: 'Cenas de la semana',
+  cena: 'Menú de la semana',
   recompensas: 'Recompensas',
 };
 const FRANJAS: Record<Franja, string> = { manana: 'Mañana (05:00–09:00)', tarde: 'Tarde', noche: 'Noche' };
@@ -266,8 +266,8 @@ function Opciones({ tipo, opciones, conAdulto }: { tipo: 'desayuno' | 'cena'; op
     setNueva({ etiqueta: '', icono: '' });
   };
   return (
-    <Tarjeta titulo={tipo === 'desayuno' ? 'Opciones de desayuno' : 'Opciones de cena'}
-      texto={tipo === 'desayuno' ? 'La opción por defecto es la que aparece marcada si nadie elige.' : 'Lo que se puede planificar cada noche.'} cuenta={lista.length}>
+    <Tarjeta titulo={tipo === 'desayuno' ? 'Opciones de desayuno' : 'Platos (menú de comidas y cenas)'}
+      texto={tipo === 'desayuno' ? 'La opción por defecto es la que aparece marcada si nadie elige.' : 'El catálogo de platos del menú semanal. Los ingredientes de cada plato se editan en Menú → Platos e ingredientes.'} cuenta={lista.length}>
       <div className="config-items">
         {lista.map((o) => (
           <div className="config-item option-config-item" key={o.id}>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from './api';
 import ControlCenter from './ControlCenter';
 import Historial from './components/Historial';
+import ListaCompra from './components/ListaCompra';
+import MenuSemanal from './components/MenuSemanal';
 import PinDialog from './components/PinDialog';
 import Resumen from './components/Resumen';
 import { leerDatosAntiguos, marcarTratados } from './lib/navegador';
@@ -10,13 +12,32 @@ import './App.css';
 import './extra.css';
 
 type Aviso = { mensaje: string; tipo: 'success' | 'error' } | null;
-type Vista = 'resumen' | 'historial' | 'config';
+type Vista = 'resumen' | 'menu' | 'compra' | 'historial' | 'config';
+
+const RUTAS: Record<string, Vista> = { '/': 'resumen', '/menu': 'menu', '/compra': 'compra', '/historial': 'historial' };
+
+function vistaDeRuta(ruta: string): Vista {
+  return RUTAS[ruta.replace(/\/+$/, '') || '/'] ?? 'resumen';
+}
+
 const SONDEO_MS = 15_000;
 
 export default function App() {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [errorCarga, setErrorCarga] = useState('');
-  const [vista, setVista] = useState<Vista>('resumen');
+  const [vista, setVistaEstado] = useState<Vista>(() => vistaDeRuta(window.location.pathname));
+  const [semanaCompra, setSemanaCompra] = useState<string | null>(null);
+  const setVista = useCallback((v: Vista) => {
+    setVistaEstado(v);
+    const ruta = Object.entries(RUTAS).find(([, x]) => x === v)?.[0];
+    if (ruta && window.location.pathname !== ruta) window.history.pushState(null, '', ruta);
+  }, []);
+
+  useEffect(() => {
+    const alVolver = () => setVistaEstado(vistaDeRuta(window.location.pathname));
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, []);
   const [seleccionado, setSeleccionado] = useState('todos');
   const [aviso, setAviso] = useState<Aviso>(null);
   const [pin, setPin] = useState<{ motivo: string } | null>(null);
@@ -39,7 +60,7 @@ export default function App() {
   // Carga inicial y sincronización entre dispositivos: se consulta la revisión cada pocos segundos
   // y al volver a la pestaña; si ha cambiado (o ha cambiado el día en casa) se recarga el estado.
   useEffect(() => {
-    void cargar();
+    const inicial = window.setTimeout(() => void cargar(), 0);
     const comprobar = async () => {
       try {
         const r = await api.revision();
@@ -55,6 +76,7 @@ export default function App() {
     return () => {
       window.clearInterval(temporizador);
       document.removeEventListener('visibilitychange', alVolver);
+      window.clearTimeout(inicial);
     };
   }, [cargar]);
 
@@ -200,6 +222,8 @@ export default function App() {
         </button>
         <nav className="main-nav" aria-label="Navegación principal">
           <button className={`nav-link ${vista === 'resumen' ? 'active' : ''}`} type="button" onClick={() => setVista('resumen')} aria-current={vista === 'resumen' ? 'page' : undefined}>Resumen</button>
+          <button className={`nav-link ${vista === 'menu' ? 'active' : ''}`} type="button" onClick={() => setVista('menu')} aria-current={vista === 'menu' ? 'page' : undefined}>Menú</button>
+          <button className={`nav-link ${vista === 'compra' ? 'active' : ''}`} type="button" onClick={() => setVista('compra')} aria-current={vista === 'compra' ? 'page' : undefined}>Compra</button>
           <button className={`nav-link ${vista === 'historial' ? 'active' : ''}`} type="button" onClick={() => setVista('historial')} aria-current={vista === 'historial' ? 'page' : undefined}>Historial</button>
           <button className={`nav-link config-nav-link ${vista === 'config' ? 'active' : ''}`} type="button" onClick={() => void abrirConfig()} aria-current={vista === 'config' ? 'page' : undefined}>
             {estado.adulto ? '🔓' : '🔒'} Config
@@ -232,11 +256,15 @@ export default function App() {
             onMarcar={(t) => void marcar(t)}
             onReiniciar={reiniciar}
             onDesayuno={(m, o) => void desayuno(m, o)}
-            onCena={(fecha, opcion) => void conAdulto(() => api.planificarCena(fecha, opcion), opcion ? 'Cena planificada.' : 'Cena quitada.')}
             onCanjear={canjear}
             onSemana={cambiarSemana}
           />
         )}
+        {vista === 'menu' && (
+          <MenuSemanal hoy={estado.hoy} revision={estado.revision} conAdulto={conAdulto} onError={avisarError}
+            onIrCompra={(semana) => { setSemanaCompra(semana); setVista('compra'); }} />
+        )}
+        {vista === 'compra' && <ListaCompra hoy={estado.hoy} revision={estado.revision} semanaInicial={semanaCompra} onError={avisarError} />}
         {vista === 'historial' && <Historial estado={estado} conAdulto={conAdulto} />}
         {vista === 'config' && (
           <div className="page-content config-page">

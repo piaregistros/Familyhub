@@ -1,0 +1,54 @@
+/* Vista de pared /pantalla: pensada para 1920×1080 en horizontal (Echo Show 15, navegador Silk). */
+.pantalla {
+  min-height: 100vh;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1.35fr 1fr;
+  gap: 1.6vh;
+  padding: 2.2vh 2.2vw;
+  background: #17251f;
+  color: #f4f7f2;
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+.pantalla-carga { place-items: center; font-size: 3vh; }
+.pantalla h1, .pantalla h2 { margin: 0; color: #f4f7f2; font-family: 'Manrope', sans-serif; }
+.pantalla-cabecera { display: flex; justify-content: space-between; align-items: center; }
+.pantalla-cabecera > div:first-child { display: flex; align-items: center; gap: 1vw; }
+.pantalla-marca { font-size: 5vh; }
+.pantalla-cabecera h1 { font-size: 5vh; letter-spacing: -0.05em; }
+.pantalla-reloj { text-align: right; }
+.pantalla-reloj strong { display: block; font: 800 7vh 'Manrope', sans-serif; line-height: 1; }
+.pantalla-reloj span { font-size: 2.6vh; color: #b9c9bf; text-transform: capitalize; }
+
+.pantalla-principal { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vw; min-height: 0; }
+.pantalla-dia { display: flex; flex-direction: column; gap: 1.4vh; padding: 2.4vh 2vw; border-radius: 2.4vh; background: #21352c; min-height: 0; }
+.pantalla-dia.hoy { background: #2b4a39; box-shadow: inset 0 0 0 0.4vh #5fbf85; }
+.pantalla-dia header { display: flex; align-items: baseline; justify-content: space-between; gap: 1vw; }
+.pantalla-dia h2 { font-size: 5.2vh; }
+.pantalla-dia header span { font-size: 2.6vh; color: #c5d5cb; text-transform: capitalize; }
+.pantalla-momento { display: grid; gap: 0.3vh; }
+.pantalla-momento-nombre { font-size: 2.6vh; color: #a9c7b4; font-weight: 700; }
+.pantalla-plato { font: 800 5.4vh/1.1 'Manrope', sans-serif; overflow-wrap: anywhere; }
+.pantalla-momento small { font-size: 2.3vh; color: #f0c674; }
+
+.pantalla-inferior { display: grid; grid-template-columns: 3fr 1fr; gap: 1.6vw; min-height: 0; }
+.pantalla-semana, .pantalla-compra { padding: 1.8vh 1.4vw; border-radius: 2vh; background: #21352c; min-height: 0; overflow: hidden; }
+.pantalla-semana h2, .pantalla-compra h2 { font-size: 2.8vh; margin-bottom: 1.2vh; }
+.pantalla-compra h2 small { font-weight: 500; color: #b9c9bf; font-size: 2.1vh; }
+.pantalla-semana-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6vw; }
+.pantalla-semana-dia { display: grid; gap: 0.6vh; padding: 1vh 0.6vw; border-radius: 1.2vh; background: #1a2b23; font-size: 2.1vh; min-width: 0; }
+.pantalla-semana-dia strong { font-size: 2.4vh; color: #a9c7b4; }
+.pantalla-semana-dia span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pantalla-semana-dia em { font-style: normal; }
+.pantalla-semana-dia.es-hoy { background: #2b4a39; box-shadow: inset 0 0 0 0.3vh #5fbf85; }
+.pantalla-compra ul { list-style: none; margin: 0; padding: 0; columns: 2; font-size: 2.1vh; }
+.pantalla-compra li { break-inside: avoid; padding: 0.2vh 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pantalla-compra p { font-size: 2.3vh; color: #b9c9bf; }
+.pantalla-aviso { position: fixed; right: 1.5vw; bottom: 1vh; margin: 0; padding: 0.6vh 1vw; border-radius: 1vh; background: #8a3b2e; font-size: 2vh; }
+
+@media (orientation: portrait), (max-width: 900px) {
+  .pantalla { height: auto; overflow: auto; grid-template-rows: auto; }
+  .pantalla-principal, .pantalla-inferior { grid-template-columns: 1fr; }
+  .pantalla-semana-grid { grid-template-columns: repeat(2, 1fr); }
+}

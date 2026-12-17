@@ -11,7 +11,6 @@ interface Props {
   onMarcar: (tarea: Tarea) => void;
   onReiniciar: () => void;
   onDesayuno: (miembroId: string, opcionId: string) => void;
-  onCena: (fecha: string, opcionId: string | null) => void;
   onCanjear: (recompensaId: string, miembro: Miembro) => void;
   onSemana: (lunes: string | null) => void;
 }
@@ -177,10 +176,10 @@ export default function Resumen(props: Props) {
         <section className="panel dinner-panel" aria-labelledby="dinner-title" hidden={!disposicion.visibles.cena} style={estilo('cena')}>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">SIN PREGUNTAS REPETIDAS · SEMANA DEL {formatoCorto(estado.semana.desde).toUpperCase()}</p>
-              <h2 id="dinner-title">Cenas de la semana</h2>
+              <p className="eyebrow">COMIDA Y CENA · SEMANA DEL {formatoCorto(estado.semana.desde).toUpperCase()}</p>
+              <h2 id="dinner-title">Menú de la semana</h2>
             </div>
-            <span className="heading-emoji" aria-hidden="true">🍽️</span>
+            <a className="config-add secundario" href="/menu">🍽️ Ver y editar el menú</a>
           </div>
           <div className="week-days" role="group" aria-label="Día de la semana">
             {diasSemana.map((dia, i) => {
@@ -188,24 +187,21 @@ export default function Resumen(props: Props) {
               return (
                 <button type="button" key={dia} aria-pressed={diaCenaActivo === dia}
                   className={`week-day ${diaCenaActivo === dia ? 'selected' : ''} ${dia === estado.hoy ? 'is-today' : ''}`}
-                  onClick={() => setDiaCena(dia)} aria-label={`${DIAS_CORTOS[i]} ${formatoCorto(dia)}: ${plan?.etiqueta ?? 'sin planificar'}`}>
+                  onClick={() => setDiaCena(dia)} aria-label={`${DIAS_CORTOS[i]} ${formatoCorto(dia)}: cena ${plan?.etiqueta ?? 'sin planificar'}`}>
                   <span>{DIAS_CORTOS[i]}</span>
                   <strong aria-hidden="true">{plan?.icono ?? '+'}</strong>
                 </button>
               );
             })}
           </div>
-          <div className="dinner-options">
-            {estado.opciones_cena.map((o) => {
-              const elegida = estado.cenas[diaCenaActivo] === o.id;
-              return (
-                <button type="button" key={o.id} className={`dinner-option ${elegida ? 'chosen' : ''}`} aria-pressed={elegida}
-                  onClick={() => props.onCena(diaCenaActivo, elegida ? null : o.id)} title="Pide PIN de adulto">
-                  <span aria-hidden="true">{o.icono}</span><small>{o.etiqueta}</small>
-                </button>
-              );
-            })}
-          </div>
+          <p className="cena-resumen">
+            Cena del {formatoLargo(diaCenaActivo)}:{' '}
+            <strong>{estado.opciones_cena.find((o) => o.id === estado.cenas[diaCenaActivo])?.etiqueta ?? 'sin planificar'}</strong>
+          </p>
+          <p className="welcome-copy">
+            Las cenas se planifican ahora en el <a href="/menu">menú semanal</a>, junto con las comidas, los ingredientes y la{' '}
+            <a href="/compra">lista de la compra</a>. Para la pantalla de casa: <a href="/pantalla">/pantalla</a>.
+          </p>
         </section>
 
         <section className="panel rewards-panel" id="recompensas" aria-labelledby="rewards-title" hidden={!disposicion.visibles.recompensas} style={estilo('recompensas')}>
