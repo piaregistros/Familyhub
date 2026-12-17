@@ -1,7 +1,7 @@
 # Family Hub
 
-Panel familiar en español para la casa: rutinas y tareas con puntos, recompensas, desayunos, cenas de la semana y
-agenda. Pensado para la tablet o el panel de pared de la cocina y para los móviles de la familia, **todos viendo los
+Panel familiar en español para la casa: rutinas y tareas con puntos, recompensas, desayunos, menú semanal de comidas y cenas,
+lista de la compra, agenda y una vista de pared de solo lectura. Pensado para la tablet o el panel de pared de la cocina y para los móviles de la familia, **todos viendo los
 mismos datos** desde un servidor propio en el Proxmox de casa.
 
 - **Producción**: `https://familia.cainca.ovh` (CT 108 en Proxmox, túnel de Cloudflare). Ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
@@ -15,13 +15,24 @@ mismos datos** desde un servidor propio en el Proxmox de casa.
 | Marcar / desmarcar tareas del día | Cualquiera (niños incluidos) |
 | Elegir el desayuno de hoy | Cualquiera, para quien tenga «Elige desayuno» activado |
 | Canjear recompensas, ajustar puntos, anular canjes | **PIN de adulto** |
-| Planificar cenas, reiniciar rutinas de hoy | **PIN de adulto** |
+| Planificar el menú (comida y cena, quién come en casa, platos por persona), copiar la semana anterior, platos e ingredientes | **PIN de adulto** |
+| Lista de la compra: añadir, marcar como comprado, quitar | Cualquiera |
+| Reiniciar rutinas de hoy | **PIN de adulto** |
+| Vista de pared `/pantalla` (solo lectura) | Cualquiera, sin PIN |
 | Config: familia, tareas, recompensas, opciones, agenda, distribución, copias | **PIN de adulto** |
 
 - **Rutinas**: cada tarea es de un miembro, con franja (mañana/tarde/noche), puntos y si se repite cada día. El panel
   enseña la franja actual (mañana de 05:00 a 09:00; el resto, tarde y noche) o todas.
 - **Agenda** con fechas reales y vista semanal navegable (‹ ›). Google Calendar opcional y de solo lectura.
-- **Cenas** planificadas por fecha en la semana que se está viendo.
+- **Menú semanal** (`/menu`): comida y cena de cada día, navegable por semanas. Reutiliza las antiguas «cenas»:
+  las *opciones de cena* son ahora el **catálogo de platos** (con ingredientes) y las cenas ya planificadas siguen ahí.
+  En cada comida se puede marcar quién **no come en casa** (turnos, guardias, comedor) y poner un **plato distinto a
+  una persona**. Botón **Copiar semana anterior** (rellena huecos o sustituye).
+- **Lista de la compra** (`/compra`): sale de los ingredientes de los platos del menú de esa semana, agrupada por
+  categorías, más artículos añadidos a mano («Leche, 6 briks»). Se marca lo comprado y se puede quitar lo comprado.
+- **Vista de pared** (`/pantalla`): solo lectura, pensada para un Echo Show 15 en horizontal (1920×1080) abierto en el
+  navegador Silk. Hoy y mañana en grande, la semana resumida, la compra pendiente y la hora. Se refresca sola cada
+  30 s y recarga la página cada 6 h. No pide PIN, igual que el resto de lo que se puede *ver* en el panel.
 - **Historial**: libro de puntos con todos los movimientos y los canjes.
 - **Sincronización**: cada dispositivo consulta cada 15 s si ha habido cambios (y al volver a la pestaña) y se refresca solo.
 
@@ -66,17 +77,20 @@ navegador (React + TS + Vite)  ──HTTP──▶  FastAPI (uvicorn :8080)  ─
 ```
 
 - `src/`: interfaz. `App.tsx` (carga, sincronización, PIN), `components/Resumen.tsx` (panel), `components/Agenda.tsx`,
-  `components/Historial.tsx`, `components/PinDialog.tsx`, `ControlCenter.tsx` (Config), `api.ts` (cliente),
+  `components/Historial.tsx`, `components/PinDialog.tsx`, `components/MenuSemanal.tsx`, `components/ListaCompra.tsx`,
+  `components/Pantalla.tsx`, `ControlCenter.tsx` (Config), `api.ts` (cliente),
   `lib/` (fechas, recompensas y datos antiguos, con tests), `services/googleCalendar.ts`.
 - `backend/app/`: `main.py` (API REST), `reglas.py` (reglas de la casa), `db.py` (esquema versionado y migraciones),
-  `auth.py` (PIN), `copias.py` (exportar/importar y conversión de datos antiguos), `estado.py`, `semilla.py`, `cli.py`.
+  `menu.py` (menú, platos, compra), `auth.py` (PIN), `copias.py` (exportar/importar y conversión de datos antiguos), `estado.py`, `semilla.py`, `cli.py`.
 - `deploy/`: unidad systemd, temporizador de copias, `instalar.sh`, `actualizar.sh`, `copia.sh`, `familyhub-pin`,
   `host-copia-qnap.sh` y `familyhub.env.example`.
 
 API principal (todo en `/api`, documentación interactiva en `/api/docs`): `GET estado?semana=AAAA-MM-DD`,
 `GET revision`, `POST tareas/{id}/marcar`, `PUT desayunos`, `POST adulto` (PIN), y el resto de altas, ediciones y
 bajas de miembros, tareas, recompensas, canjes, movimientos, opciones, cenas, eventos, disposición, `exportar` e
-`importar`.
+`importar`. Planificador: `GET menu?semana=`, `PUT menu`, `PUT menu/presencia`, `POST menu/copiar-semana-anterior`,
+`GET/POST platos`, `PUT/DELETE platos/{id}`, `GET compra?semana=`, `POST compra`, `PUT compra/marcar`,
+`POST compra/quitar`, `POST compra/limpiar`, `GET pantalla`.
 
 ## Desarrollo en local
 

@@ -299,3 +299,22 @@ pct exec 108 -- bash -c 'C=/var/lib/familyhub/copias/familyhub-AAAAMMDD-HHMMSS.d
 - **Empezar de cero** (borra los datos de verdad; haz antes una copia):
   `pct exec 108 -- bash -c 'systemctl stop familyhub && rm -f /var/lib/familyhub/familyhub.db* && systemctl start familyhub'`.
   Arranca con la semilla de `FAMILYHUB_SEMILLA` y el PIN de `FAMILYHUB_PIN_INICIAL`.
+
+---
+
+## Pantalla de pared: Echo Show 15
+
+1. En el Echo Show, abre el navegador **Silk** y ve a `http://192.168.1.27:8080/pantalla` (la IP del CT 108 en casa).
+   Usa la dirección local y no `https://familia.cainca.ovh`, para que la pantalla no dependa de Internet ni de
+   Cloudflare.
+2. Ponla en horizontal. La vista está pensada para 1920×1080: hoy y mañana en grande, la semana resumida abajo y la
+   compra pendiente.
+3. Añádela a favoritos o a la pantalla de inicio de Silk para volver a abrirla con un toque.
+
+La vista es de **solo lectura** y **no pide PIN**, igual que todo lo que se puede ver en el panel. Se actualiza sola
+cada 30 s y recarga la página cada 6 h. Desde Internet, `https://familia.cainca.ovh/pantalla` enseña lo mismo; si no
+quieres que se vea desde fuera, pon Cloudflare Access (arriba); ten en cuenta que
+Access pediría iniciar sesión también en el Echo Show.
+
+Para tener a las 4 personas (Pablo, Estefi, Laura y Álvaro) en «quién come en casa», añade a Estefi en
+Config → Familia como adulta, sin rutinas.
