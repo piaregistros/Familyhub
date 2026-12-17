@@ -4,14 +4,14 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import auth, config, copias, estado, reglas, reloj
-from .db import conectar, migrar, transaccion, version_esquema
+from . import auth, config, copias, estado, menu, reglas, reloj
+from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
 VERSION = "1.0.0"
@@ -351,6 +351,150 @@ def importar_navegador(datos: dict = Body(...), conn: sqlite3.Connection = Depen
     copia = copias.convertir_navegador(datos)
     with transaccion(conn):
         return _ok(cuentas=copias.importar(conn, copia))
+
+
+# --------------------------------------------------------------------------- planificador de comidas
+
+def _semana_param(semana: str | None) -> str | None:
+    if semana:
+        try:
+            date.fromisoformat(semana)
+        except ValueError:
+            raise reglas.ErrorRegla("La semana debe ser una fecha AAAA-MM-DD") from None
+    return semana
+
+
+@app.get("/api/menu")
+def ver_menu(semana: str | None = None, conn: sqlite3.Connection = Depends(get_conn)):
+    return menu.semana_menu(conn, _semana_param(semana))
+
+
+@app.put("/api/menu")
+def planificar_menu(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        menu.planificar(
+            conn, str(datos.get("fecha", "")), str(datos.get("momento", "")), datos.get("plato_id"),
+            datos.get("por_persona"),
+        )
+    return _ok()
+
+
+@app.put("/api/menu/presencia")
+def presencia_menu(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        menu.marcar_presencia(
+            conn, str(datos.get("fecha", "")), str(datos.get("miembro_id", "")), str(datos.get("momento", "")),
+            bool(datos.get("en_casa", True)),
+        )
+    return _ok()
+
+
+@app.post("/api/menu/copiar-semana-anterior")
+def copiar_menu(datos: dict = Body(default={}), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        resultado = menu.copiar_semana(conn, _semana_param(datos.get("semana")), bool(datos.get("sobrescribir")))
+    return _ok(**resultado)
+
+
+@app.get("/api/platos")
+def ver_platos(conn: sqlite3.Connection = Depends(get_conn)):
+    return menu.platos(conn)
+
+
+@app.post("/api/platos")
+def crear_plato(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        id_ = menu.guardar_plato(conn, None, datos)
+    return _ok(id=id_)
+
+
+@app.put("/api/platos/{plato_id}")
+def editar_plato(plato_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        menu.guardar_plato(conn, plato_id, datos)
+    return _ok()
+
+
+@app.delete("/api/platos/{plato_id}")
+def borrar_plato(plato_id: str, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        menu.borrar_plato(conn, plato_id)
+    return _ok()
+
+
+# --------------------------------------------------------------------------- lista de la compra
+
+@app.get("/api/compra")
+def ver_compra(semana: str | None = None, conn: sqlite3.Connection = Depends(get_conn)):
+    return menu.lista_compra(conn, _semana_param(semana))
+
+
+@app.post("/api/compra")
+def anadir_compra(datos: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        id_ = menu.anadir_manual(conn, datos)
+    return _ok(id=id_)
+
+
+@app.put("/api/compra/marcar")
+def marcar_compra(datos: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        menu.marcar_compra(conn, _semana_param(datos.get("semana")), str(datos.get("clave", "")), bool(datos.get("comprado", True)))
+    return _ok()
+
+
+@app.post("/api/compra/quitar")
+def quitar_compra(datos: dict = Body(...), conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        menu.quitar_articulo(conn, _semana_param(datos.get("semana")), str(datos.get("clave", "")))
+    return _ok()
+
+
+@app.post("/api/compra/limpiar")
+def limpiar_compra(datos: dict = Body(default={}), conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        n = menu.limpiar_comprados(conn, _semana_param(datos.get("semana")))
+    return _ok(quitados=n)
+
+
+# --------------------------------------------------------------------------- vista de pantalla (solo lectura)
+
+@app.get("/api/pantalla")
+def ver_pantalla(conn: sqlite3.Connection = Depends(get_conn)):
+    """Datos mínimos para la vista de pared (/pantalla): menú de hoy, mañana y la semana, y la compra pendiente.
+    Solo lectura y sin datos de puntos ni de configuración."""
+    hoy = reloj.hoy()
+    manana = hoy + timedelta(days=1)
+    semana_hoy = menu.semana_menu(conn, hoy.isoformat())
+    semanas = {semana_hoy["semana"]["desde"]: semana_hoy}
+    semana_manana = menu.semana_menu(conn, manana.isoformat())
+    semanas.setdefault(semana_manana["semana"]["desde"], semana_manana)
+    compra = menu.lista_compra(conn, hoy.isoformat())
+
+    def dia_de(d):
+        for datos in semanas.values():
+            for x in datos["dias"]:
+                if x["fecha"] == d.isoformat():
+                    return x
+        return None
+
+    dias_semana = list(semana_hoy["dias"])
+    platos = {p["id"]: {"etiqueta": p["etiqueta"], "icono": p["icono"]} for s in semanas.values() for p in s["platos"]}
+    return {
+        "hoy": hoy.isoformat(),
+        "manana": manana.isoformat(),
+        "ahora": reloj.ahora().isoformat(timespec="minutes"),
+        "revision": revision(conn),
+        "personas": semana_hoy["personas"],
+        "platos": platos,
+        "dia_hoy": dia_de(hoy),
+        "dia_manana": dia_de(manana),
+        "semana": {"desde": semana_hoy["semana"]["desde"], "dias": dias_semana},
+        "compra": {
+            "pendientes": compra["pendientes"],
+            "articulos": [a["nombre"] for a in compra["articulos"] if not a["comprado"]][:12],
+        },
+    }
 
 
 # --------------------------------------------------------------------------- interfaz (SPA)

@@ -26,6 +26,11 @@ TABLAS = [
     "evento",
     "desayuno",
     "cena",
+    "comida",
+    "comida_persona",
+    "presencia",
+    "compra_manual",
+    "compra_estado",
 ]
 META_EXPORTABLE = ("disposicion",)
 

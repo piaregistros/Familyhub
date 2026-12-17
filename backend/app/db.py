@@ -196,8 +196,66 @@ def _m1_inicial(conn: sqlite3.Connection) -> None:
     )
 
 
+def _columnas_de(conn: sqlite3.Connection, tabla: str) -> set[str]:
+    return {f[1] for f in conn.execute(f"PRAGMA table_info({tabla})")}
+
+
+def _m2_menu_y_compra(conn: sqlite3.Connection) -> None:
+    """Planificador de comidas: las «opciones de cena» pasan a ser el catálogo de platos (con ingredientes),
+    la tabla `cena` sigue siendo la cena de cada día, y se añaden comidas, platos por persona, quién come
+    cada día y la lista de la compra."""
+    if "ingredientes" not in _columnas_de(conn, "opcion_cena"):
+        conn.execute("ALTER TABLE opcion_cena ADD COLUMN ingredientes TEXT NOT NULL DEFAULT '[]'")
+    if "categoria" not in _columnas_de(conn, "opcion_cena"):
+        conn.execute("ALTER TABLE opcion_cena ADD COLUMN categoria TEXT NOT NULL DEFAULT 'otros'")
+    ejecutar_script(conn, """
+        -- Platos por persona en una comida concreta (p. ej. Laura: tortilla). Si no hay filas, comen todos el plato del día.
+        CREATE TABLE IF NOT EXISTS comida_persona (
+            fecha TEXT NOT NULL,
+            momento TEXT NOT NULL CHECK (momento IN ('comida', 'cena')),
+            miembro_id TEXT NOT NULL REFERENCES miembro(id),
+            opcion_id TEXT NOT NULL REFERENCES opcion_cena(id) ON DELETE CASCADE,
+            PRIMARY KEY (fecha, momento, miembro_id)
+        );
+
+        -- Quién come en casa ese día (según turnos/guardias). Sin fila = come en casa.
+        CREATE TABLE IF NOT EXISTS presencia (
+            fecha TEXT NOT NULL,
+            miembro_id TEXT NOT NULL REFERENCES miembro(id),
+            momento TEXT NOT NULL CHECK (momento IN ('comida', 'cena')),
+            en_casa INTEGER NOT NULL DEFAULT 1 CHECK (en_casa IN (0, 1)),
+            PRIMARY KEY (fecha, miembro_id, momento)
+        );
+
+        CREATE TABLE IF NOT EXISTS comida (
+            fecha TEXT PRIMARY KEY,
+            opcion_id TEXT NOT NULL REFERENCES opcion_cena(id) ON DELETE CASCADE
+        );
+
+        -- Artículos añadidos a mano a la lista de la compra.
+        CREATE TABLE IF NOT EXISTS compra_manual (
+            id TEXT PRIMARY KEY,
+            nombre TEXT NOT NULL CHECK (length(trim(nombre)) > 0),
+            cantidad TEXT NOT NULL DEFAULT '',
+            categoria TEXT NOT NULL DEFAULT 'otros',
+            comprado INTEGER NOT NULL DEFAULT 0,
+            creado TEXT NOT NULL
+        );
+
+        -- Artículos que salen del menú y se han marcado como comprados (o quitados) para una semana concreta.
+        CREATE TABLE IF NOT EXISTS compra_estado (
+            semana TEXT NOT NULL,
+            clave TEXT NOT NULL,
+            comprado INTEGER NOT NULL DEFAULT 0,
+            quitado INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (semana, clave)
+        );
+    """)
+
+
 MIGRACIONES: list[Callable[[sqlite3.Connection], None]] = [
     _m1_inicial,
+    _m2_menu_y_compra,
 ]
 
 
