@@ -132,10 +132,12 @@ h1 { margin-bottom: 7px; color: #21362c; font-size: clamp(26px, 4vw, 35px); lett
 .google-event-marker { border-color: #6a8cbd; box-shadow: 0 0 0 3px #edf2fb; }
 .breakfast-options { display: grid; gap: 7px; }
 .breakfast-option { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: #f8faf7; text-align: left; cursor: pointer; }
-.breakfast-option:hover, .breakfast-option.chosen { border-color: #c9e0ce; background: #f0f8f1; }
+.breakfast-option:hover { border-color: #c9e0ce; background: #f6faf6; }
+.breakfast-option.chosen, .breakfast-option.chosen:hover { border-color: #2f7d4c; background: #e3f3e7; box-shadow: inset 0 0 0 1px #2f7d4c; }
+.breakfast-option.chosen strong { color: #1d5233; font-weight: 800; }
 .breakfast-option > span:first-child { font-size: 17px; }
 .breakfast-option strong { flex: 1; color: #54645a; font-size: 11px; font-weight: 600; }
-.chosen-check { color: #47875a; font-size: 13px; font-weight: 800; }
+.chosen-check { padding: 2px 8px; border-radius: 20px; background: #2f7d4c; color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; }
 
 .rewards-panel { margin-bottom: 22px; }
 .reward-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }

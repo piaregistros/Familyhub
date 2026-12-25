@@ -33,6 +33,11 @@ export default function App() {
     if (ruta && window.location.pathname !== ruta) window.history.pushState(null, '', ruta);
   }, []);
 
+  // Al cambiar de pestaña o vista se vuelve arriba (en el panel táctil se quedaba a media página).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [vista]);
+
   useEffect(() => {
     const alVolver = () => setVistaEstado(vistaDeRuta(window.location.pathname));
     window.addEventListener('popstate', alVolver);
@@ -139,6 +144,12 @@ export default function App() {
       return false;
     }
   }, [cargar, pedirPin]);
+
+  /** Abre la sesión de adulto (pide el PIN si hace falta) sin ejecutar ninguna acción. */
+  const desbloquearAdulto = useCallback(async () => {
+    if (estadoRef.current?.adulto) return true;
+    return pedirPin('El ajuste manual de puntos es solo para adultos.');
+  }, [pedirPin]);
 
   const abrirConfig = async () => {
     if (estadoRef.current?.adulto || (await pedirPin('Config es solo para adultos.'))) setVista('config');
@@ -265,7 +276,7 @@ export default function App() {
             onIrCompra={(semana) => { setSemanaCompra(semana); setVista('compra'); }} />
         )}
         {vista === 'compra' && <ListaCompra hoy={estado.hoy} revision={estado.revision} semanaInicial={semanaCompra} onError={avisarError} />}
-        {vista === 'historial' && <Historial estado={estado} conAdulto={conAdulto} />}
+        {vista === 'historial' && <Historial estado={estado} conAdulto={conAdulto} desbloquearAdulto={desbloquearAdulto} />}
         {vista === 'config' && (
           <div className="page-content config-page">
             {estado.adulto ? (

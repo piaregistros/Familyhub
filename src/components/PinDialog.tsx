@@ -7,8 +7,12 @@ interface Props {
   onPin: (pin: string) => Promise<string | null>; // devuelve un mensaje de error o null si ha ido bien
 }
 
+const MAX_PIN = 8;
+const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'limpiar', '0', 'borrar'] as const;
+
 export default function PinDialog({ abierto, motivo, onCancelar, onPin }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null);
+  const campo = useRef<HTMLInputElement>(null);
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -38,6 +42,16 @@ export default function PinDialog({ abierto, motivo, onCancelar, onPin }: Props)
     }
   };
 
+  // Teclado táctil: escribe en el mismo estado que el <input>, que sigue funcionando con teclado físico.
+  const pulsar = (tecla: (typeof TECLAS)[number]) => {
+    if (enviando) return;
+    setError('');
+    if (tecla === 'limpiar') setPin('');
+    else if (tecla === 'borrar') setPin((p) => p.slice(0, -1));
+    else setPin((p) => (p.length < MAX_PIN ? p + tecla : p));
+    campo.current?.focus({ preventScroll: true });
+  };
+
   return (
     <dialog ref={dialogo} className="pin-dialog" aria-labelledby="pin-title" onCancel={(e) => { e.preventDefault(); onCancelar(); }}>
       <form onSubmit={enviar}>
@@ -47,11 +61,12 @@ export default function PinDialog({ abierto, motivo, onCancelar, onPin }: Props)
         <label className="config-field pin-field">
           <span>PIN</span>
           <input
+            ref={campo}
             type="password"
-            inputMode="numeric"
+            inputMode="none"
             autoComplete="off"
             pattern="[0-9]*"
-            maxLength={8}
+            maxLength={MAX_PIN}
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
             autoFocus
@@ -59,6 +74,17 @@ export default function PinDialog({ abierto, motivo, onCancelar, onPin }: Props)
             aria-describedby={error ? 'pin-error' : undefined}
           />
         </label>
+        <div className="pin-keypad" role="group" aria-label="Teclado numérico">
+          {TECLAS.map((tecla) => (
+            tecla === 'limpiar' ? (
+              <button key={tecla} type="button" className="pin-key pin-key-alt" onClick={() => pulsar(tecla)} aria-label="Limpiar PIN" disabled={enviando || pin.length === 0}>Limpiar</button>
+            ) : tecla === 'borrar' ? (
+              <button key={tecla} type="button" className="pin-key pin-key-alt" onClick={() => pulsar(tecla)} aria-label="Borrar el último dígito" disabled={enviando || pin.length === 0}>⌫</button>
+            ) : (
+              <button key={tecla} type="button" className="pin-key" onClick={() => pulsar(tecla)} aria-label={`Dígito ${tecla}`} disabled={enviando}>{tecla}</button>
+            )
+          ))}
+        </div>
         {error && <p className="pin-error" id="pin-error" role="alert">{error}</p>}
         <div className="pin-actions">
           <button type="button" className="config-delete" onClick={onCancelar}>Cancelar</button>

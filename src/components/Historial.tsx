@@ -7,6 +7,8 @@ interface Props {
   estado: Estado;
   /** Ejecuta una acción que necesita PIN de adulto (lo pide si hace falta) y refresca. */
   conAdulto: (accion: () => Promise<unknown>, mensaje: string) => Promise<boolean>;
+  /** Abre la sesión de adulto pidiendo el PIN si hace falta. */
+  desbloquearAdulto: () => Promise<boolean>;
 }
 
 const TIPO: Record<TipoMovimiento, string> = {
@@ -18,7 +20,7 @@ const TIPO: Record<TipoMovimiento, string> = {
   importacion: 'Saldo inicial',
 };
 
-export default function Historial({ estado, conAdulto }: Props) {
+export default function Historial({ estado, conAdulto, desbloquearAdulto }: Props) {
   const [miembro, setMiembro] = useState('');
   const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
   const [canjes, setCanjes] = useState<Canje[]>([]);
@@ -94,6 +96,12 @@ export default function Historial({ estado, conAdulto }: Props) {
 
         <section className="config-card">
           <div className="config-card-heading"><div><h3>Ajuste manual</h3><p>Para corregir o regalar puntos. Pide PIN de adulto y queda apuntado con su motivo.</p></div></div>
+          {!estado.adulto ? (
+            <div className="ajuste-bloqueado">
+              <p>El formulario de ajuste solo se muestra con la sesión de adulto abierta.</p>
+              <button type="button" className="config-add" onClick={() => void desbloquearAdulto()}>🔒 Ajuste manual (PIN de adulto)</button>
+            </div>
+          ) : (
           <form className="config-add-form" onSubmit={anotarAjuste}>
             <label className="config-field"><span>Persona</span>
               <select value={ajuste.miembro} onChange={(e) => setAjuste({ ...ajuste, miembro: e.target.value })}>
@@ -108,6 +116,7 @@ export default function Historial({ estado, conAdulto }: Props) {
             </label>
             <button className="config-add" type="submit">Anotar ajuste</button>
           </form>
+          )}
         </section>
 
         <section className="config-card">

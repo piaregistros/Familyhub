@@ -35,7 +35,9 @@ button:focus:not(:focus-visible) { outline: none; }
 .legacy-banner .config-add { margin-left: auto; }
 
 /* Diálogo de PIN */
-.pin-dialog { width: min(360px, calc(100% - 32px)); padding: 26px; border: 0; border-radius: 18px; box-shadow: 0 20px 60px #1f362a40; text-align: center; }
+/* Centrado explícito: el preflight de Tailwind pone margin: 0 a todo y anula el margin: auto del navegador,
+   que es lo que centra un <dialog> modal; sin esto aparecía en la esquina superior izquierda. */
+.pin-dialog { position: fixed; inset: 0; margin: auto; width: min(400px, calc(100% - 32px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 22px 26px; border: 0; border-radius: 18px; box-shadow: 0 20px 60px #1f362a40; text-align: center; }
 .pin-dialog::backdrop { background: #1f362a66; backdrop-filter: blur(3px); }
 .pin-dialog h2 { margin: 6px 0; font-size: 20px; }
 .pin-dialog p { color: #6c7b72; font-size: 14px; }
@@ -44,7 +46,21 @@ button:focus:not(:focus-visible) { outline: none; }
 .pin-field input { height: 52px; font-size: 26px; letter-spacing: 8px; text-align: center; }
 .pin-error { color: #a14c40 !important; font-weight: 700; }
 .pin-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
-.pin-actions button { min-height: 44px; padding: 0 20px; font-size: 14px; }
+.pin-actions button { min-height: 52px; padding: 0 24px; font-size: 16px; }
+
+/* Teclado numérico táctil grande para el panel del pasillo (3 columnas x 4 filas) */
+.pin-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 4px; }
+.pin-key { min-height: 60px; min-width: 54px; border: 1px solid #d5e4d8; border-radius: 14px; background: #f4f8f5; color: #21362c; font-size: 26px; font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; }
+.pin-key:active { background: #dfeee3; }
+.pin-key:disabled { opacity: .45; cursor: default; }
+.pin-key-alt { background: #fff; color: #506257; font-size: 18px; }
+.pin-key-alt:first-child { font-size: 15px; }
+
+@media (max-height: 620px) {
+  .pin-dialog { padding: 14px 20px; }
+  .pin-key { min-height: 54px; }
+  .pin-lock { font-size: 26px; }
+}
 
 /* Agenda semanal */
 .week-nav { display: flex; align-items: center; gap: 8px; margin: -6px 0 12px; }
@@ -113,3 +129,10 @@ button:focus:not(:focus-visible) { outline: none; }
 
 /* Las recompensas ocupan todo el ancho en el modo de dos columnas */
 .dashboard-layout.columns-2 > .rewards-panel { grid-column: 1 / -1; }
+
+/* Historial: ajuste manual bloqueado hasta abrir la sesión de adulto */
+.ajuste-bloqueado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ajuste-bloqueado p { margin: 0; color: #6c7b72; font-size: 14px; }
+.ajuste-bloqueado .config-add { min-height: 48px; padding: 0 18px; font-size: 15px; }
+
+.rewards-adult-note { margin: -6px 0 14px; font-size: 14px; }

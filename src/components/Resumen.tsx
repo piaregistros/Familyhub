@@ -22,6 +22,11 @@ export default function Resumen(props: Props) {
   const { disposicion } = estado;
   const visibles = estado.miembros.filter((m) => seleccionado === 'todos' || m.id === seleccionado);
   const miembroSel = estado.miembros.find((m) => m.id === seleccionado);
+  const adultoSel = miembroSel?.rol === 'adulto' ? miembroSel : undefined;
+  const nombresNinos = estado.miembros.filter((m) => m.rol === 'nino').map((m) => m.nombre);
+  const listaNinos = nombresNinos.length > 1
+    ? `${nombresNinos.slice(0, -1).join(', ')} o ${nombresNinos[nombresNinos.length - 1]}`
+    : nombresNinos[0] ?? '';
   const tareasVisibles = estado.tareas.filter((t) => visibles.some((m) => m.id === t.miembro_id));
   const hechas = tareasVisibles.filter((t) => t.hecha).length;
   const totalPuntos = estado.miembros.reduce((s, m) => s + m.puntos, 0);
@@ -164,7 +169,7 @@ export default function Resumen(props: Props) {
                     <button key={o.id} type="button" className={`breakfast-option ${elegido === o.id ? 'chosen' : ''}`}
                       onClick={() => props.onDesayuno(m.id, o.id)} aria-pressed={elegido === o.id}>
                       <span aria-hidden="true">{o.icono}</span><strong>{o.etiqueta}</strong>
-                      {elegido === o.id && <span className="chosen-check" aria-hidden="true">✓</span>}
+                      {elegido === o.id && <span className="chosen-check" aria-hidden="true">✓ Elegido</span>}
                     </button>
                   ))}
                 </div>
@@ -210,13 +215,22 @@ export default function Resumen(props: Props) {
               <p className="eyebrow">¡OS LO HABÉIS GANADO!</p>
               <h2 id="rewards-title">Tienda de recompensas</h2>
             </div>
-            {miembroSel
-              ? <span className="points-total">⭐ {miembroSel.puntos} puntos de {miembroSel.nombre}</span>
-              : <span className="points-total muted">Elige a alguien arriba para canjear</span>}
+            {adultoSel
+              ? <span className="points-total muted">Las recompensas por puntos son para los niños</span>
+              : miembroSel
+                ? <span className="points-total">⭐ {miembroSel.puntos} puntos de {miembroSel.nombre}</span>
+                : <span className="points-total muted">Elige a un niño arriba para canjear</span>}
           </div>
+          {adultoSel && (
+            <p className="empty-note rewards-adult-note">
+              {adultoSel.nombre} no canjea recompensas por puntos.{listaNinos ? ` Elige a ${listaNinos} arriba para ver sus puntos y canjear.` : ''}
+            </p>
+          )}
           <div className="reward-grid">
             {estado.recompensas.map((r) => {
-              const disp = miembroSel ? disponibilidad(r, miembroSel) : { puede: false, motivo: 'Elige quién canjea' };
+              const disp = adultoSel
+                ? { puede: false, motivo: 'Para los niños' }
+                : miembroSel ? disponibilidad(r, miembroSel) : { puede: false, motivo: 'Elige quién canjea' };
               return (
                 <article className="reward-card" key={r.id}>
                   <span className="reward-icon" aria-hidden="true">{r.icono}</span>

@@ -113,7 +113,8 @@ export default function Agenda({ estado, seleccionado, onSemana }: Props) {
         })}
       </ol>
 
-      <div className="calendar-sync">
+      {/* Sin Google Calendar configurado no se muestra nada: la agenda familiar funciona igual y no hay avisos técnicos. */}
+      {clientId && <div className="calendar-sync">
         <div className={`calendar-sync-status ${estadoGoogle}`} role="status">
           <span className="calendar-status-dot" aria-hidden="true" />
           <span>
@@ -123,18 +124,14 @@ export default function Agenda({ estado, seleccionado, onSemana }: Props) {
                   : 'Google Calendar desconectado'}
           </span>
         </div>
-        {clientId ? (
-          <div className="calendar-sync-actions">
-            <button className="calendar-action" type="button" onClick={conectar} disabled={estadoGoogle === 'cargando'}>
-              {estadoGoogle === 'conectado' ? 'Actualizar' : 'Conectar Google'}
-            </button>
-            {token && <button className="calendar-disconnect" type="button" onClick={desconectar}>Desconectar</button>}
-          </div>
-        ) : (
-          <p className="calendar-sync-help">Opcional: se activa con <code>FAMILYHUB_GOOGLE_CLIENT_ID</code> (ver README).</p>
-        )}
+        <div className="calendar-sync-actions">
+          <button className="calendar-action" type="button" onClick={conectar} disabled={estadoGoogle === 'cargando'}>
+            {estadoGoogle === 'conectado' ? 'Actualizar' : 'Conectar Google'}
+          </button>
+          {token && <button className="calendar-disconnect" type="button" onClick={desconectar}>Desconectar</button>}
+        </div>
         {errorGoogle && <p className="calendar-sync-error" role="alert">{errorGoogle}</p>}
-      </div>
+      </div>}
     </>
   );
 }
