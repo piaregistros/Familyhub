@@ -54,7 +54,9 @@ def test_modo_auto_segun_dia_de_semana(conn):
     assert reglas.tipo_dia_hoy(conn) == "cole"
     reloj.fijar(momento("2026-12-05 10:00"))  # sábado
     assert reglas.tipo_dia_hoy(conn) == "finde"
-    reloj.fijar(momento("2026-12-06 23:30"))  # domingo
+    reloj.fijar(momento("2026-12-06 23:30"))  # domingo, Día de la Constitución: festivo
+    assert reglas.tipo_dia_hoy(conn) == "festivo"
+    reloj.fijar(momento("2026-11-08 12:00"))  # domingo normal
     assert reglas.tipo_dia_hoy(conn) == "finde"
 
 

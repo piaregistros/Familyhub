@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, timedelta
 
-from . import auth, config, reglas, reloj, turnos
+from . import agenda_ics, auth, config, reglas, reloj, turnos
 from .db import revision
 
 
@@ -47,6 +47,7 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
             (lunes.isoformat(), domingo.isoformat()),
         )
     ]
+    eventos = agenda_ics.mezclar(eventos, lunes, domingo)
     opciones_desayuno = [_bool(dict(f), "por_defecto") for f in conn.execute("SELECT * FROM opcion_desayuno ORDER BY orden")]
     desayunos = {
         f["miembro_id"]: f["opcion_id"]

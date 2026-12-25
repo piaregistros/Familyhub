@@ -339,9 +339,11 @@ function FilaEvento({ e, miembros, conAdulto }: { e: Evento; miembros: Miembro[]
     <div className="config-item">
       <span className="config-points">{formatoCorto(e.fecha)} {e.hora_inicio ?? 'todo el día'}{e.hora_fin ? `–${e.hora_fin}` : ''}</span>
       <span className="grow-text"><strong>{e.titulo}</strong> · {quien}{e.nota ? ` · ${e.nota}` : ''}</span>
-      <button type="button" className="config-delete" onClick={() => {
-        if (window.confirm(`¿Eliminar «${e.titulo}» del ${formatoCorto(e.fecha)}?`)) void conAdulto(() => api.borrarEvento(e.id), 'Evento eliminado.');
-      }}>Eliminar</button>
+      {e.origen === 'ics'
+        ? <span className="config-points" title="Viene del calendario familiar de Google; se cambia allí">Solo lectura</span>
+        : <button type="button" className="config-delete" onClick={() => {
+          if (window.confirm(`¿Eliminar «${e.titulo}» del ${formatoCorto(e.fecha)}?`)) void conAdulto(() => api.borrarEvento(e.id), 'Evento eliminado.');
+        }}>Eliminar</button>}
     </div>
   );
 }

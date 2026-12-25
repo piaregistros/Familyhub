@@ -57,3 +57,8 @@ def google_client_id() -> str:
 def turnos_ics_url() -> str:
     """Dirección iCal privada del calendario de turnos de Pablo (opcional). Nunca se envía al navegador."""
     return os.environ.get("FAMILYHUB_TURNOS_ICS_URL", "").strip()
+
+
+def agenda_ics_url() -> str:
+    """Dirección iCal privada del calendario familiar (opcional). Nunca se envía al navegador."""
+    return os.environ.get("FAMILYHUB_AGENDA_ICS_URL", "").strip()

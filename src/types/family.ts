@@ -62,6 +62,8 @@ export interface Evento {
   hora_inicio: string | null;
   hora_fin: string | null;
   nota: string | null;
+  /** «local» = creado en Family Hub; «ics» = del calendario familiar de Google (solo lectura). */
+  origen?: 'local' | 'ics';
 }
 
 export interface Opcion {
@@ -246,6 +248,7 @@ export interface EventoPantalla {
   fecha: string;
   hora_inicio: string | null;
   hora_fin: string | null;
+  origen?: 'local' | 'ics';
 }
 
 export interface Pantalla {

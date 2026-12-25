@@ -79,7 +79,7 @@ export default function Agenda({ estado, seleccionado, onSemana }: Props) {
         {dias.map((dia, i) => {
           const propios = estado.eventos
             .filter((e) => e.fecha === dia && (seleccionado === 'todos' || e.miembro_id === seleccionado || e.miembro_id === null))
-            .map((e) => ({ id: e.id, titulo: e.titulo, inicio: e.hora_inicio ?? '', fin: e.hora_fin ?? '', quien: nombre(e.miembro_id), google: false, nota: e.nota }));
+            .map((e) => ({ id: e.id, titulo: e.titulo, inicio: e.hora_inicio ?? '', fin: e.hora_fin ?? '', quien: e.origen === 'ics' ? 'Calendario familiar' : nombre(e.miembro_id), google: e.origen === 'ics', nota: e.nota }));
           const deGoogle = google
             .filter((e) => e.date === dia)
             .map((e) => ({ id: e.id, titulo: e.title, inicio: e.startTime, fin: e.endTime, quien: 'Google Calendar', google: true, nota: null }));

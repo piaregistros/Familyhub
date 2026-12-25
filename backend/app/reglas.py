@@ -11,7 +11,7 @@ import sqlite3
 import uuid
 from datetime import date, timedelta
 
-from . import reloj
+from . import calendario_escolar, reloj
 from .db import escribir_meta, leer_meta, subir_revision
 from .semilla import DISPOSICION_INICIAL
 
@@ -550,12 +550,13 @@ def modo_dia(conn: sqlite3.Connection) -> str:
 
 
 def tipo_dia_hoy(conn: sqlite3.Connection, hoy: date | None = None) -> str:
-    """Tipo de día efectivo: el modo fijado o, en «auto», lunes–viernes = cole y sábado–domingo = finde (hora de casa)."""
+    """Tipo de día efectivo: el modo fijado o, en «auto», según festivos (España y Murcia), fines de semana y vacaciones escolares de Murcia (hora de casa)."""
     modo = modo_dia(conn)
     if modo != "auto":
         return modo
     dia = hoy or reloj.hoy()
-    return "cole" if dia.weekday() < 5 else "finde"
+    # Festivos de España y Murcia, fines de semana y vacaciones escolares de Murcia.
+    return calendario_escolar.tipo_dia_auto(dia)
 
 
 def es_descanso(tipo_hoy: str) -> bool:

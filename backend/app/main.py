@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import auth, config, copias, estado, menu, reglas, reloj, turnos
+from . import agenda_ics, auth, config, copias, estado, menu, reglas, reloj, turnos
 from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
@@ -301,9 +301,14 @@ def cena(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_ad
 
 @app.get("/api/eventos")
 def ver_eventos(desde: str, hasta: str, conn: sqlite3.Connection = Depends(get_conn)):
-    return [dict(f) for f in conn.execute(
+    locales = [dict(f) for f in conn.execute(
         "SELECT * FROM evento WHERE fecha BETWEEN ? AND ? ORDER BY fecha, COALESCE(hora_inicio, '00:00')", (desde, hasta)
     )]
+    try:
+        d1, d2 = date.fromisoformat(desde), date.fromisoformat(hasta)
+    except ValueError:
+        raise reglas.ErrorRegla("Las fechas deben tener el formato AAAA-MM-DD") from None
+    return agenda_ics.mezclar(locales, d1, d2)
 
 
 @app.post("/api/eventos")
@@ -546,6 +551,9 @@ def ver_pantalla(conn: sqlite3.Connection = Depends(get_conn)):
             (hoy.isoformat(), hasta.isoformat()),
         )
     ]
+    eventos = agenda_ics.mezclar(eventos, hoy, hasta)
+    for e in eventos:
+        e.setdefault("miembro_nombre", None)
 
     return {
         "modo_dia": reglas.modo_dia(conn),
