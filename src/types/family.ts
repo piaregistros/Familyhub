@@ -1,9 +1,21 @@
 // Tipos que devuelve la API de Family Hub (backend/app/estado.py).
 
+export interface TurnoTrabajo {
+  configurado: boolean;
+  hoy: { titulo: string; detalle: string } | null;
+  manana: { titulo: string; detalle: string } | null;
+}
+
 export type Franja = 'manana' | 'tarde' | 'noche';
 export type Rol = 'adulto' | 'nino';
 export type Periodo = 'dia' | 'semana' | 'mes';
 export type Seccion = 'tareas' | 'agenda' | 'desayuno' | 'cena' | 'recompensas';
+/** Cuándo aplica una tarea: siempre, solo días de cole, o finde/festivos/vacaciones. */
+export type TipoDiaTarea = 'todos' | 'cole' | 'descanso';
+/** Modo de día elegido en Config. */
+export type ModoDia = 'auto' | 'cole' | 'finde' | 'festivo' | 'vacaciones';
+/** Tipo de día efectivo de hoy. */
+export type TipoDiaHoy = 'cole' | 'finde' | 'festivo' | 'vacaciones';
 
 export interface Miembro {
   id: string;
@@ -27,6 +39,7 @@ export interface Tarea {
   orden: number;
   hecha: boolean;
   hecha_fecha: string | null;
+  tipo_dia: TipoDiaTarea;
 }
 
 export interface Recompensa {
@@ -83,7 +96,12 @@ export interface Estado {
   desayunos: Record<string, string>;
   opciones_cena: Opcion[];
   cenas: Record<string, string>;
+  /** Comida del mediodía de cada día de la semana mostrada (fecha → plato). */
+  comidas: Record<string, string>;
   disposicion: Disposicion;
+  modo_dia: ModoDia;
+  tipo_dia_hoy: TipoDiaHoy;
+  turno_trabajo: TurnoTrabajo;
 }
 
 export type TipoMovimiento = 'tarea' | 'deshacer' | 'canje' | 'anulacion_canje' | 'ajuste' | 'importacion';
@@ -190,8 +208,54 @@ export interface ListaCompra {
   total: number;
 }
 
+export interface TareaPantalla {
+  id: string;
+  titulo: string;
+  franja: Franja;
+  puntos: number;
+  tipo_dia: TipoDiaTarea;
+  hecha: boolean;
+}
+
+export interface RutinaPantalla {
+  id: string;
+  nombre: string;
+  avatar: string;
+  color: string;
+  rol: Rol;
+  puntos: number;
+  hechas: number;
+  total: number;
+  tareas: TareaPantalla[];
+}
+
+export interface DesayunoPantalla {
+  miembro_id: string;
+  nombre: string;
+  avatar: string;
+  opcion: string | null;
+  icono: string | null;
+  elegido: boolean;
+}
+
+export interface EventoPantalla {
+  id: string;
+  titulo: string;
+  miembro_id: string | null;
+  miembro_nombre: string | null;
+  fecha: string;
+  hora_inicio: string | null;
+  hora_fin: string | null;
+}
+
 export interface Pantalla {
   hoy: string;
+  modo_dia: ModoDia;
+  tipo_dia_hoy: TipoDiaHoy;
+  turno_trabajo: TurnoTrabajo;
+  rutinas: RutinaPantalla[];
+  desayunos: DesayunoPantalla[];
+  eventos: EventoPantalla[];
   manana: string;
   ahora: string;
   revision: number;

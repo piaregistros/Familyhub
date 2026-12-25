@@ -2,6 +2,8 @@ import { useState, type CSSProperties } from 'react';
 import type { Estado, Miembro, Seccion, Tarea } from '../types/family';
 import { bloqueActivo, diasDeSemana, DIAS_CORTOS, formatoCorto, formatoLargo } from '../lib/fechas';
 import { disponibilidad, textoLimite } from '../lib/recompensas';
+import { focoComida } from '../lib/comidas';
+import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, tareasDeHoy } from '../lib/dia';
 import Agenda from './Agenda';
 
 interface Props {
@@ -27,7 +29,9 @@ export default function Resumen(props: Props) {
   const listaNinos = nombresNinos.length > 1
     ? `${nombresNinos.slice(0, -1).join(', ')} o ${nombresNinos[nombresNinos.length - 1]}`
     : nombresNinos[0] ?? '';
-  const tareasVisibles = estado.tareas.filter((t) => visibles.some((m) => m.id === t.miembro_id));
+  const tareasVisibles = tareasDeHoy(estado.tareas, estado.tipo_dia_hoy).filter((t) => visibles.some((m) => m.id === t.miembro_id));
+  const tareasHoy = tareasDeHoy(estado.tareas, estado.tipo_dia_hoy);
+  const foco = focoComida(estado.ahora.slice(11, 16));
   const hechas = tareasVisibles.filter((t) => t.hecha).length;
   const totalPuntos = estado.miembros.reduce((s, m) => s + m.puntos, 0);
   const hora = estado.ahora.slice(11, 16);
@@ -49,7 +53,16 @@ export default function Resumen(props: Props) {
     <div className="page-content" id="inicio">
       <section className="welcome-row">
         <div>
-          <p className="eyebrow">{formatoLargo(estado.hoy)}</p>
+          <p className="eyebrow">{formatoLargo(estado.hoy)}{' '}
+            <span className={`day-type-pill day-type-` + estado.tipo_dia_hoy} title={estado.modo_dia === 'auto' ? 'Según el día de la semana' : 'Fijado en Config'}>
+              <span aria-hidden="true">{ICONO_TIPO_DIA[estado.tipo_dia_hoy]}</span> {ETIQUETA_TIPO_DIA[estado.tipo_dia_hoy]}
+            </span>
+            {estado.turno_trabajo?.configurado && estado.turno_trabajo.hoy && (
+              <span className="work-shift-pill" title={estado.turno_trabajo.hoy.detalle || undefined}>
+                <span aria-hidden="true">🩺</span> Pablo: {estado.turno_trabajo.hoy.titulo}
+              </span>
+            )}
+          </p>
           <h1>¡Hola, familia! <span aria-hidden="true">👋</span></h1>
           <p className="welcome-copy">Un día estupendo para ayudarnos y sumar puntos.</p>
         </div>
@@ -103,7 +116,7 @@ export default function Resumen(props: Props) {
           <div className="chore-groups">
             {conRutinas.length === 0 && <p className="empty-note">Nadie de esta selección tiene rutinas. Actívalas en Config → Familia.</p>}
             {conRutinas.map((m) => {
-              const lista = estado.tareas.filter((t) => t.miembro_id === m.id && enBloque(t));
+              const lista = tareasHoy.filter((t) => t.miembro_id === m.id && enBloque(t));
               const n = lista.filter((t) => t.hecha).length;
               const pct = lista.length ? Math.round((n / lista.length) * 100) : 0;
               return (
@@ -150,16 +163,25 @@ export default function Resumen(props: Props) {
           <Agenda estado={estado} seleccionado={seleccionado} onSemana={props.onSemana} />
         </section>
 
-        <section className="panel breakfast-panel" aria-labelledby="breakfast-title" hidden={!disposicion.visibles.desayuno} style={estilo('desayuno')}>
+        <section className={`panel breakfast-panel` + (foco === 'desayuno' ? '' : ' breakfast-compact')} aria-labelledby="breakfast-title" hidden={!disposicion.visibles.desayuno} style={estilo('desayuno')}>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">EMPEZAR CON ENERGÍA</p>
+              <p className="eyebrow">{foco === 'desayuno' ? 'EMPEZAR CON ENERGÍA' : 'DESAYUNO · YA HA PASADO LA MAÑANA'}</p>
               <h2 id="breakfast-title">Desayuno de hoy</h2>
             </div>
             <span className="heading-emoji" aria-hidden="true">🍽️</span>
           </div>
           {conDesayuno.length === 0 && <p className="empty-note">Nadie de esta selección elige desayuno. Se activa en Config → Familia.</p>}
-          {conDesayuno.map((m) => {
+          {foco !== 'desayuno' && conDesayuno.length > 0 && (
+            <ul className="breakfast-compact-list">
+              {conDesayuno.map((m) => {
+                const elegido = estado.desayunos[m.id] ?? desayunoPorDefecto;
+                const o = estado.opciones_desayuno.find((x) => x.id === elegido);
+                return <li key={m.id}><span aria-hidden="true">{m.avatar}</span> {m.nombre}: <strong>{o ? `${o.icono} ${o.etiqueta}` : 'sin elegir'}</strong></li>;
+              })}
+            </ul>
+          )}
+          {(foco === 'desayuno' ? conDesayuno : []).map((m) => {
             const elegido = estado.desayunos[m.id] ?? desayunoPorDefecto;
             return (
               <div className="child-breakfast" key={m.id} role="group" aria-label={`Desayuno de ${m.nombre}`}>
@@ -181,10 +203,23 @@ export default function Resumen(props: Props) {
         <section className="panel dinner-panel" aria-labelledby="dinner-title" hidden={!disposicion.visibles.cena} style={estilo('cena')}>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">COMIDA Y CENA · SEMANA DEL {formatoCorto(estado.semana.desde).toUpperCase()}</p>
-              <h2 id="dinner-title">Menú de la semana</h2>
+              <p className="eyebrow">{foco === 'desayuno' ? 'COMIDA Y CENA' : foco === 'comida' ? 'AHORA TOCA COMER' : 'ESTA TARDE-NOCHE'} · SEMANA DEL {formatoCorto(estado.semana.desde).toUpperCase()}</p>
+              <h2 id="dinner-title">{foco === 'desayuno' ? 'Menú de la semana' : foco === 'comida' ? 'Comida de hoy' : 'Cena de hoy'}</h2>
             </div>
             <a className="config-add secundario" href="/menu">🍽️ Ver y editar el menú</a>
+          </div>
+          <div className={`today-meals ` + (foco === 'desayuno' ? 'today-meals-suave' : 'today-meals-destacado')} aria-label="Comidas de hoy">
+            {(['comida', 'cena'] as const).map((momento) => {
+              const id = momento === 'comida' ? estado.comidas?.[estado.hoy] : estado.cenas[estado.hoy];
+              const plato = estado.opciones_cena.find((o) => o.id === id);
+              const principal = foco === momento;
+              return (
+                <p key={momento} className={`today-meal` + (principal ? ' is-focus' : '')}>
+                  <span>{momento === 'comida' ? '☀️ Comida de hoy' : '🌙 Cena de hoy'}</span>
+                  <strong>{plato ? `${plato.icono} ${plato.etiqueta}` : 'Sin planificar'}</strong>
+                </p>
+              );
+            })}
           </div>
           <div className="week-days" role="group" aria-label="Día de la semana">
             {diasSemana.map((dia, i) => {

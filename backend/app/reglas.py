@@ -16,6 +16,9 @@ from .db import escribir_meta, leer_meta, subir_revision
 from .semilla import DISPOSICION_INICIAL
 
 FRANJAS = ("manana", "tarde", "noche")
+TIPOS_DIA_TAREA = ("todos", "cole", "descanso")
+MODOS_DIA = ("auto", "cole", "finde", "festivo", "vacaciones")
+TIPOS_DIA_HOY = ("cole", "finde", "festivo", "vacaciones")
 PERIODOS = ("dia", "semana", "mes")
 SECCIONES = ("tareas", "agenda", "desayuno", "cena", "recompensas")
 _HORA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -189,17 +192,20 @@ def _validar_tarea(conn: sqlite3.Connection, datos: dict, actual: sqlite3.Row | 
     if not 0 <= puntos <= 1000:
         raise ErrorRegla("Los puntos de una tarea van de 0 a 1000")
     recurrente = int(bool(valor("recurrente") if valor("recurrente") is not None else True))
-    return titulo, miembro_id, franja, puntos, recurrente
+    tipo_dia = valor("tipo_dia") or "todos"
+    if tipo_dia not in TIPOS_DIA_TAREA:
+        raise ErrorRegla("El tipo de día debe ser siempre, días de cole o finde y festivos")
+    return titulo, miembro_id, franja, puntos, recurrente, tipo_dia
 
 
 def crear_tarea(conn: sqlite3.Connection, datos: dict) -> str:
-    titulo, miembro_id, franja, puntos, recurrente = _validar_tarea(conn, datos)
+    titulo, miembro_id, franja, puntos, recurrente, tipo_dia = _validar_tarea(conn, datos)
     id_ = nuevo_id("t")
     orden = conn.execute("SELECT COALESCE(MAX(orden), -1) + 1 FROM tarea").fetchone()[0]
     conn.execute(
-        "INSERT INTO tarea (id, titulo, miembro_id, franja, puntos, recurrente, orden, activa, creado)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)",
-        (id_, titulo, miembro_id, franja, puntos, recurrente, orden, reloj.ahora_utc_iso()),
+        "INSERT INTO tarea (id, titulo, miembro_id, franja, puntos, recurrente, orden, activa, creado, tipo_dia)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)",
+        (id_, titulo, miembro_id, franja, puntos, recurrente, orden, reloj.ahora_utc_iso(), tipo_dia),
     )
     subir_revision(conn)
     return id_
@@ -207,10 +213,10 @@ def crear_tarea(conn: sqlite3.Connection, datos: dict) -> str:
 
 def editar_tarea(conn: sqlite3.Connection, tarea_id: str, datos: dict) -> None:
     actual = tarea(conn, tarea_id)
-    titulo, miembro_id, franja, puntos, recurrente = _validar_tarea(conn, datos, actual)
+    titulo, miembro_id, franja, puntos, recurrente, tipo_dia = _validar_tarea(conn, datos, actual)
     conn.execute(
-        "UPDATE tarea SET titulo = ?, miembro_id = ?, franja = ?, puntos = ?, recurrente = ? WHERE id = ?",
-        (titulo, miembro_id, franja, puntos, recurrente, tarea_id),
+        "UPDATE tarea SET titulo = ?, miembro_id = ?, franja = ?, puntos = ?, recurrente = ?, tipo_dia = ? WHERE id = ?",
+        (titulo, miembro_id, franja, puntos, recurrente, tipo_dia, tarea_id),
     )
     subir_revision(conn)
 
@@ -533,3 +539,42 @@ def guardar_disposicion(conn: sqlite3.Connection, valor: dict) -> dict:
     escribir_meta(conn, "disposicion", json.dumps(limpio))
     subir_revision(conn)
     return limpio
+
+
+# --------------------------------------------------------------------------- tipo de día del hogar
+
+def modo_dia(conn: sqlite3.Connection) -> str:
+    """Modo elegido por un adulto: auto (según el día de la semana), cole, finde, festivo o vacaciones."""
+    valor = leer_meta(conn, "modo_dia", "auto")
+    return valor if valor in MODOS_DIA else "auto"
+
+
+def tipo_dia_hoy(conn: sqlite3.Connection, hoy: date | None = None) -> str:
+    """Tipo de día efectivo: el modo fijado o, en «auto», lunes–viernes = cole y sábado–domingo = finde (hora de casa)."""
+    modo = modo_dia(conn)
+    if modo != "auto":
+        return modo
+    dia = hoy or reloj.hoy()
+    return "cole" if dia.weekday() < 5 else "finde"
+
+
+def es_descanso(tipo_hoy: str) -> bool:
+    return tipo_hoy in ("finde", "festivo", "vacaciones")
+
+
+def tarea_aplica(tipo_dia_tarea: str | None, tipo_hoy: str) -> bool:
+    """«todos» siempre; «cole» solo en días de cole; «descanso» solo en finde, festivo o vacaciones."""
+    tipo = tipo_dia_tarea or "todos"
+    if tipo == "cole":
+        return tipo_hoy == "cole"
+    if tipo == "descanso":
+        return es_descanso(tipo_hoy)
+    return True
+
+
+def guardar_modo_dia(conn: sqlite3.Connection, valor) -> dict:
+    if valor not in MODOS_DIA:
+        raise ErrorRegla("El modo de día debe ser auto, cole, finde, festivo o vacaciones")
+    escribir_meta(conn, "modo_dia", valor)
+    subir_revision(conn)
+    return {"modo_dia": valor, "tipo_dia_hoy": tipo_dia_hoy(conn)}

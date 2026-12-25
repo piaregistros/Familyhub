@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import auth, config, copias, estado, menu, reglas, reloj
+from . import auth, config, copias, estado, menu, reglas, reloj, turnos
 from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
@@ -457,12 +457,20 @@ def limpiar_compra(datos: dict = Body(default={}), conn: sqlite3.Connection = De
     return _ok(quitados=n)
 
 
+# --------------------------------------------------------------------------- tipo de día
+
+@app.put("/api/modo-dia")
+def cambiar_modo_dia(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(**reglas.guardar_modo_dia(conn, datos.get("modo_dia")))
+
+
 # --------------------------------------------------------------------------- vista de pantalla (solo lectura)
 
 @app.get("/api/pantalla")
 def ver_pantalla(conn: sqlite3.Connection = Depends(get_conn)):
-    """Datos mínimos para la vista de pared (/pantalla): menú de hoy, mañana y la semana, y la compra pendiente.
-    Solo lectura y sin datos de puntos ni de configuración."""
+    """Datos para la vista de pared (/pantalla): rutinas de hoy de los niños (solo las que aplican al tipo de día),
+    desayunos, menú de hoy, mañana y la semana, agenda de hoy y próximos días, y la compra pendiente. Solo lectura."""
     hoy = reloj.hoy()
     manana = hoy + timedelta(days=1)
     semana_hoy = menu.semana_menu(conn, hoy.isoformat())
@@ -480,7 +488,72 @@ def ver_pantalla(conn: sqlite3.Connection = Depends(get_conn)):
 
     dias_semana = list(semana_hoy["dias"])
     platos = {p["id"]: {"etiqueta": p["etiqueta"], "icono": p["icono"]} for s in semanas.values() for p in s["platos"]}
+
+    tipo_hoy = reglas.tipo_dia_hoy(conn, hoy)
+    saldos = reglas.saldos(conn)
+    rutinas = []
+    for m in conn.execute("SELECT * FROM miembro WHERE activo = 1 AND rutinas = 1 ORDER BY orden, nombre"):
+        tareas = []
+        for t in conn.execute("SELECT * FROM tarea WHERE activa = 1 AND miembro_id = ? ORDER BY orden, titulo", (m["id"],)):
+            if not reglas.tarea_aplica(t["tipo_dia"], tipo_hoy):
+                continue
+            tareas.append({
+                "id": t["id"],
+                "titulo": t["titulo"],
+                "franja": t["franja"],
+                "puntos": t["puntos"],
+                "tipo_dia": t["tipo_dia"],
+                "hecha": reglas.hecha_vigente(conn, t, hoy) is not None,
+            })
+        rutinas.append({
+            "id": m["id"],
+            "nombre": m["nombre"],
+            "avatar": m["avatar"],
+            "color": m["color"],
+            "rol": m["rol"],
+            "puntos": saldos.get(m["id"], 0),
+            "hechas": sum(1 for t in tareas if t["hecha"]),
+            "total": len(tareas),
+            "tareas": tareas,
+        })
+
+    opciones_desayuno = {f["id"]: dict(f) for f in conn.execute("SELECT * FROM opcion_desayuno ORDER BY orden")}
+    por_defecto = next((o for o in opciones_desayuno.values() if o["por_defecto"]), None) or next(iter(opciones_desayuno.values()), None)
+    elegidos = {
+        f["miembro_id"]: f["opcion_id"]
+        for f in conn.execute("SELECT miembro_id, opcion_id FROM desayuno WHERE fecha = ?", (hoy.isoformat(),))
+    }
+    desayunos = []
+    for m in conn.execute("SELECT * FROM miembro WHERE activo = 1 AND desayuno = 1 ORDER BY orden, nombre"):
+        elegido = elegidos.get(m["id"])
+        opcion = opciones_desayuno.get(elegido) if elegido else por_defecto
+        desayunos.append({
+            "miembro_id": m["id"],
+            "nombre": m["nombre"],
+            "avatar": m["avatar"],
+            "opcion": opcion["etiqueta"] if opcion else None,
+            "icono": opcion["icono"] if opcion else None,
+            "elegido": bool(elegido and elegido in opciones_desayuno),
+        })
+
+    hasta = hoy + timedelta(days=7)
+    eventos = [
+        dict(f)
+        for f in conn.execute(
+            "SELECT e.id, e.titulo, e.miembro_id, mi.nombre AS miembro_nombre, e.fecha, e.hora_inicio, e.hora_fin"
+            " FROM evento e LEFT JOIN miembro mi ON mi.id = e.miembro_id"
+            " WHERE e.fecha BETWEEN ? AND ? ORDER BY e.fecha, COALESCE(e.hora_inicio, '00:00'), e.titulo",
+            (hoy.isoformat(), hasta.isoformat()),
+        )
+    ]
+
     return {
+        "modo_dia": reglas.modo_dia(conn),
+        "tipo_dia_hoy": tipo_hoy,
+        "rutinas": rutinas,
+        "desayunos": desayunos,
+        "eventos": eventos,
+        "turno_trabajo": turnos.turno_trabajo(),
         "hoy": hoy.isoformat(),
         "manana": manana.isoformat(),
         "ahora": reloj.ahora().isoformat(timespec="minutes"),

@@ -1,5 +1,5 @@
 // Cliente de la API. Todas las escrituras llevan la cabecera X-Familyhub (protección CSRF del backend).
-import type { Canje, Disposicion, Estado, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato } from './types/family';
+import type { Canje, Disposicion, Estado, ModoDia, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato } from './types/family';
 
 export class ApiError extends Error {
   status: number;
@@ -105,6 +105,8 @@ export const api = {
     peticion<Ok>('PUT', '/api/compra/marcar', { semana, clave, comprado }),
   quitarCompra: (semana: string, clave: string) => peticion<Ok>('POST', '/api/compra/quitar', { semana, clave }),
   limpiarCompra: (semana: string) => peticion<Ok & { quitados: number }>('POST', '/api/compra/limpiar', { semana }),
+
+  modoDia: (modo: ModoDia) => peticion<Ok & { modo_dia: ModoDia; tipo_dia_hoy: string }>('PUT', '/api/modo-dia', { modo_dia: modo }),
 
   pantalla: () => peticion<Pantalla>('GET', '/api/pantalla'),
 };

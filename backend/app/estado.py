@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, timedelta
 
-from . import auth, config, reglas, reloj
+from . import auth, config, reglas, reloj, turnos
 from .db import revision
 
 
@@ -57,6 +57,10 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
         f["fecha"]: f["opcion_id"]
         for f in conn.execute("SELECT fecha, opcion_id FROM cena WHERE fecha BETWEEN ? AND ?", (lunes.isoformat(), domingo.isoformat()))
     }
+    comidas = {
+        f["fecha"]: f["opcion_id"]
+        for f in conn.execute("SELECT fecha, opcion_id FROM comida WHERE fecha BETWEEN ? AND ?", (lunes.isoformat(), domingo.isoformat()))
+    }
     return {
         "hoy": hoy.isoformat(),
         "ahora": reloj.ahora().isoformat(timespec="minutes"),
@@ -75,7 +79,11 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
         "desayunos": desayunos,
         "opciones_cena": opciones_cena,
         "cenas": cenas,
+        "comidas": comidas,
         "disposicion": reglas.disposicion(conn),
+        "modo_dia": reglas.modo_dia(conn),
+        "tipo_dia_hoy": reglas.tipo_dia_hoy(conn, hoy),
+        "turno_trabajo": turnos.turno_trabajo(),
     }
 
 

@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { api } from './api';
-import type { Disposicion, Estado, Evento, Franja, Miembro, Opcion, Periodo, Recompensa, Rol, Seccion, Tarea } from './types/family';
+import type { Disposicion, Estado, Evento, Franja, Miembro, ModoDia, Opcion, Periodo, Recompensa, Rol, Seccion, Tarea, TipoDiaHoy, TipoDiaTarea } from './types/family';
+import { ETIQUETA_TIPO_DIA, MODOS_DIA, TIPOS_DIA_TAREA } from './lib/dia';
 import { formatoCorto } from './lib/fechas';
 
 type ConAdulto = (accion: () => Promise<unknown>, mensaje: string) => Promise<boolean>;
@@ -128,11 +129,35 @@ function Familia({ estado, conAdulto }: { estado: Estado; conAdulto: ConAdulto }
   );
 }
 
+// --------------------------------------------------------------------------- tipo de día
+
+function TipoDeDia({ estado, conAdulto }: { estado: Estado; conAdulto: ConAdulto }) {
+  const modo: ModoDia = estado.modo_dia ?? 'auto';
+  const hoy: TipoDiaHoy = estado.tipo_dia_hoy ?? 'cole';
+  const elegir = (valor: ModoDia) => {
+    if (valor === modo) return;
+    void conAdulto(() => api.modoDia(valor), `Hoy cuenta como «${ETIQUETA_TIPO_DIA[valor === 'auto' ? hoy : valor]}».`);
+  };
+  return (
+    <Tarjeta titulo="Tipo de día" texto="Decide qué rutinas tocan hoy. En automático: de lunes a viernes es día de cole y el fin de semana es finde. Festivo y vacaciones cuentan como descanso: se ocultan los deberes y la mochila.">
+      <div className="day-mode-buttons" role="group" aria-label="Tipo de día">
+        {MODOS_DIA.map((o) => (
+          <button key={o.valor} type="button" className={`day-mode-button ${modo === o.valor ? 'selected' : ''}`}
+            aria-pressed={modo === o.valor} onClick={() => elegir(o.valor)}>
+            {o.etiqueta}
+          </button>
+        ))}
+      </div>
+      <p className="welcome-copy">Hoy se aplica: <strong>{ETIQUETA_TIPO_DIA[hoy]}</strong>{modo === 'auto' ? ' (automático)' : ''}.</p>
+    </Tarjeta>
+  );
+}
+
 // --------------------------------------------------------------------------- tareas
 
 function FilaTarea({ t, miembros, conAdulto }: { t: Tarea; miembros: Miembro[]; conAdulto: ConAdulto }) {
-  const [d, setD] = useState({ titulo: t.titulo, miembro_id: t.miembro_id, franja: t.franja, puntos: t.puntos, recurrente: t.recurrente });
-  const cambiado = d.titulo !== t.titulo || d.miembro_id !== t.miembro_id || d.franja !== t.franja || d.puntos !== t.puntos || d.recurrente !== t.recurrente;
+  const [d, setD] = useState({ titulo: t.titulo, miembro_id: t.miembro_id, franja: t.franja, puntos: t.puntos, recurrente: t.recurrente, tipo_dia: t.tipo_dia ?? 'todos' });
+  const cambiado = d.titulo !== t.titulo || d.miembro_id !== t.miembro_id || d.franja !== t.franja || d.puntos !== t.puntos || d.recurrente !== t.recurrente || d.tipo_dia !== (t.tipo_dia ?? 'todos');
   return (
     <div className="config-item chore-config-item">
       <label className="config-field grow-field"><span>Tarea</span><input value={d.titulo} maxLength={80} onChange={(e) => setD({ ...d, titulo: e.target.value })} /></label>
@@ -143,6 +168,11 @@ function FilaTarea({ t, miembros, conAdulto }: { t: Tarea; miembros: Miembro[]; 
         <select value={d.franja} onChange={(e) => setD({ ...d, franja: e.target.value as Franja })}>{Object.entries(FRANJAS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       </label>
       <label className="config-field number-field"><span>Puntos</span><input type="number" min={0} max={1000} value={d.puntos} onChange={(e) => setD({ ...d, puntos: Math.max(0, Number(e.target.value) || 0) })} /></label>
+      <label className="config-field"><span>Qué días</span>
+        <select value={d.tipo_dia} onChange={(e) => setD({ ...d, tipo_dia: e.target.value as TipoDiaTarea })} aria-label={`Qué días: ${t.titulo}`}>
+          {TIPOS_DIA_TAREA.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+        </select>
+      </label>
       <label className="config-check"><input type="checkbox" checked={d.recurrente} onChange={(e) => setD({ ...d, recurrente: e.target.checked })} /> Cada día</label>
       <button type="button" className="config-add" disabled={!cambiado || !d.titulo.trim()} onClick={() => void conAdulto(() => api.editarTarea(t.id, d), 'Tarea guardada.')}>Guardar</button>
       <button type="button" className="config-delete" onClick={() => {
@@ -154,7 +184,7 @@ function FilaTarea({ t, miembros, conAdulto }: { t: Tarea; miembros: Miembro[]; 
 
 function Tareas({ estado, conAdulto }: { estado: Estado; conAdulto: ConAdulto }) {
   const primero = estado.miembros.find((m) => m.rutinas)?.id ?? estado.miembros[0]?.id ?? '';
-  const [nueva, setNueva] = useState({ titulo: '', miembro_id: primero, franja: 'manana' as Franja, puntos: 10, recurrente: true });
+  const [nueva, setNueva] = useState({ titulo: '', miembro_id: primero, franja: 'manana' as Franja, puntos: 10, recurrente: true, tipo_dia: 'todos' as TipoDiaTarea });
   const alta = async (e: FormEvent) => {
     e.preventDefault();
     if (!nueva.titulo.trim() || !nueva.miembro_id) return;
@@ -169,7 +199,7 @@ function Tareas({ estado, conAdulto }: { estado: Estado; conAdulto: ConAdulto })
           <div className="config-group" key={m.id}>
             <h4><span aria-hidden="true">{m.avatar}</span> {m.nombre}</h4>
             <div className="config-items">
-              {suyas.map((t) => <FilaTarea key={clave(t.id, t.titulo, t.miembro_id, t.franja, t.puntos, t.recurrente)} t={t} miembros={estado.miembros} conAdulto={conAdulto} />)}
+              {suyas.map((t) => <FilaTarea key={clave(t.id, t.titulo, t.miembro_id, t.franja, t.puntos, t.recurrente, t.tipo_dia)} t={t} miembros={estado.miembros} conAdulto={conAdulto} />)}
             </div>
           </div>
         );
@@ -183,6 +213,11 @@ function Tareas({ estado, conAdulto }: { estado: Estado; conAdulto: ConAdulto })
           <select value={nueva.franja} onChange={(e) => setNueva({ ...nueva, franja: e.target.value as Franja })}>{Object.entries(FRANJAS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </label>
         <label className="config-field number-field"><span>Puntos</span><input type="number" min={0} max={1000} value={nueva.puntos} onChange={(e) => setNueva({ ...nueva, puntos: Math.max(0, Number(e.target.value) || 0) })} /></label>
+        <label className="config-field"><span>Qué días</span>
+          <select value={nueva.tipo_dia} onChange={(e) => setNueva({ ...nueva, tipo_dia: e.target.value as TipoDiaTarea })}>
+            {TIPOS_DIA_TAREA.map((o) => <option key={o.valor} value={o.valor}>{o.etiqueta}</option>)}
+          </select>
+        </label>
         <label className="config-check"><input type="checkbox" checked={nueva.recurrente} onChange={(e) => setNueva({ ...nueva, recurrente: e.target.checked })} /> Cada día</label>
         <button className="config-add" type="submit">Añadir tarea</button>
       </form>
@@ -468,6 +503,7 @@ export default function ControlCenter(props: Props) {
       </div>
       <Seguridad estado={estado} conAdulto={conAdulto} onSalirAdulto={props.onSalirAdulto} />
       <Familia estado={estado} conAdulto={conAdulto} />
+      <TipoDeDia estado={estado} conAdulto={conAdulto} />
       <Tareas estado={estado} conAdulto={conAdulto} />
       <Recompensas estado={estado} conAdulto={conAdulto} />
       <Opciones key={clave('d', estado.opciones_desayuno)} tipo="desayuno" opciones={estado.opciones_desayuno} conAdulto={conAdulto} />

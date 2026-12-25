@@ -253,9 +253,35 @@ def _m2_menu_y_compra(conn: sqlite3.Connection) -> None:
     """)
 
 
+def _m3_tipo_dia(conn: sqlite3.Connection) -> None:
+    """Rutinas por tipo de día: cada tarea aplica «siempre» (todos), solo en «días de cole» (cole)
+    o solo en «finde y festivos» (descanso). Las tareas escolares estándar pasan a «cole»."""
+    if "tipo_dia" not in _columnas_de(conn, "tarea"):
+        conn.execute(
+            "ALTER TABLE tarea ADD COLUMN tipo_dia TEXT NOT NULL DEFAULT 'todos'"
+            " CHECK (tipo_dia IN ('todos', 'cole', 'descanso'))"
+        )
+    marcar_tareas_escolares(conn)
+
+
+def marcar_tareas_escolares(conn: sqlite3.Connection) -> int:
+    """Marca como «cole» los deberes y la mochila (por id de la semilla o por título). Devuelve cuántas cambió."""
+    return conn.execute(
+        """
+        UPDATE tarea SET tipo_dia = 'cole'
+        WHERE tipo_dia = 'todos' AND (
+            id LIKE '%-deberes' OR id LIKE '%-mochila'
+            OR lower(titulo) LIKE '%deberes del cole%'
+            OR lower(titulo) LIKE '%preparar la mochila%'
+        )
+        """
+    ).rowcount
+
+
 MIGRACIONES: list[Callable[[sqlite3.Connection], None]] = [
     _m1_inicial,
     _m2_menu_y_compra,
+    _m3_tipo_dia,
 ]
 
 

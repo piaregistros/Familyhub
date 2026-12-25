@@ -56,6 +56,9 @@ TAREAS_NINO = [
     ("dientes-n", "Lavarse los dientes antes de dormir", "noche", 5),
 ]
 
+# Tareas que solo tocan en días de cole (tipo_dia = «cole»).
+TAREAS_ESCOLARES = ("deberes", "mochila")
+
 
 def _miembro(conn: sqlite3.Connection, id_: str, nombre: str, avatar: str, color: str, rol: str, orden: int) -> None:
     nino = rol == "nino"
@@ -88,9 +91,12 @@ def _tareas(conn: sqlite3.Connection, miembro_id: str) -> None:
     creado = reloj.ahora_utc_iso()
     for orden, (sufijo, titulo, franja, puntos) in enumerate(TAREAS_NINO):
         conn.execute(
-            "INSERT INTO tarea (id, titulo, miembro_id, franja, puntos, recurrente, orden, activa, creado)"
-            " VALUES (?, ?, ?, ?, ?, 1, ?, 1, ?)",
-            (f"t-{miembro_id}-{sufijo}", titulo, miembro_id, franja, puntos, orden, creado),
+            "INSERT INTO tarea (id, titulo, miembro_id, franja, puntos, recurrente, orden, activa, creado, tipo_dia)"
+            " VALUES (?, ?, ?, ?, ?, 1, ?, 1, ?, ?)",
+            (
+                f"t-{miembro_id}-{sufijo}", titulo, miembro_id, franja, puntos, orden, creado,
+                "cole" if sufijo in TAREAS_ESCOLARES else "todos",
+            ),
         )
 
 

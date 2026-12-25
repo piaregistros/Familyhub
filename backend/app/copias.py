@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from . import reloj
-from .db import escribir_meta, leer_meta, subir_revision, version_esquema
+from .db import escribir_meta, leer_meta, marcar_tareas_escolares, subir_revision, version_esquema
 from .reglas import ErrorRegla, normalizar_disposicion
 
 FORMATO = "familyhub"
@@ -32,7 +32,7 @@ TABLAS = [
     "compra_manual",
     "compra_estado",
 ]
-META_EXPORTABLE = ("disposicion",)
+META_EXPORTABLE = ("disposicion", "modo_dia")
 
 
 def _columnas(conn: sqlite3.Connection, tabla: str) -> list[str]:
@@ -87,6 +87,9 @@ def importar(conn: sqlite3.Connection, copia: dict[str, Any]) -> dict[str, int]:
                 except sqlite3.IntegrityError as exc:
                     raise ErrorRegla(f"La copia tiene datos incoherentes en {tabla}: {exc}") from None
             cuentas[tabla] = len(filas)
+            if tabla == "tarea" and any(isinstance(f, dict) and "tipo_dia" not in f for f in filas):
+                # Copia anterior a la fase 2: recuperar qué tareas son de días de cole.
+                marcar_tareas_escolares(conn)
         for clave, valor in (copia.get("meta") or {}).items():
             if clave in META_EXPORTABLE and isinstance(valor, str):
                 escribir_meta(conn, clave, valor)

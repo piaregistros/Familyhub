@@ -1,54 +1,95 @@
-/* Vista de pared /pantalla: pensada para 1920×1080 en horizontal (Echo Show 15, navegador Silk). */
+/* Vista de pared /pantalla: panel táctil de pasillo 15,6" (1920×1080, 16:9), legible a 1–2 metros. */
+html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
+
 .pantalla {
-  min-height: 100vh;
   height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1.35fr 1fr;
-  gap: 1.6vh;
-  padding: 2.2vh 2.2vw;
-  background: #17251f;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.4vh;
+  padding: 1.8vh 1.8vw;
+  box-sizing: border-box;
+  background: #101c17;
   color: #f4f7f2;
   font-family: 'DM Sans', sans-serif;
   overflow: hidden;
 }
-.pantalla-carga { place-items: center; font-size: 3vh; }
-.pantalla h1, .pantalla h2 { margin: 0; color: #f4f7f2; font-family: 'Manrope', sans-serif; }
-.pantalla-cabecera { display: flex; justify-content: space-between; align-items: center; }
-.pantalla-cabecera > div:first-child { display: flex; align-items: center; gap: 1vw; }
-.pantalla-marca { font-size: 5vh; }
-.pantalla-cabecera h1 { font-size: 5vh; letter-spacing: -0.05em; }
-.pantalla-reloj { text-align: right; }
-.pantalla-reloj strong { display: block; font: 800 7vh 'Manrope', sans-serif; line-height: 1; }
-.pantalla-reloj span { font-size: 2.6vh; color: #b9c9bf; text-transform: capitalize; }
+.pantalla *, .pantalla *::before, .pantalla *::after { box-sizing: border-box; }
+.pantalla-carga { place-items: center; font-size: 3.4vh; }
+.pantalla h2, .pantalla h3 { margin: 0; color: #f4f7f2; font-family: 'Manrope', sans-serif; }
 
-.pantalla-principal { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vw; min-height: 0; }
-.pantalla-dia { display: flex; flex-direction: column; gap: 1.4vh; padding: 2.4vh 2vw; border-radius: 2.4vh; background: #21352c; min-height: 0; }
-.pantalla-dia.hoy { background: #2b4a39; box-shadow: inset 0 0 0 0.4vh #5fbf85; }
-.pantalla-dia header { display: flex; align-items: baseline; justify-content: space-between; gap: 1vw; }
-.pantalla-dia h2 { font-size: 5.2vh; }
-.pantalla-dia header span { font-size: 2.6vh; color: #c5d5cb; text-transform: capitalize; }
-.pantalla-momento { display: grid; gap: 0.3vh; }
-.pantalla-momento-nombre { font-size: 2.6vh; color: #a9c7b4; font-weight: 700; }
-.pantalla-plato { font: 800 5.4vh/1.1 'Manrope', sans-serif; overflow-wrap: anywhere; }
-.pantalla-momento small { font-size: 2.3vh; color: #f0c674; }
+.pantalla-cabecera { display: flex; align-items: center; gap: 1.6vw; min-height: 0; }
+.pantalla-reloj { display: flex; align-items: baseline; gap: 1.2vw; }
+.pantalla-reloj strong { font: 800 8.2vh/1 'Manrope', sans-serif; letter-spacing: -0.03em; }
+.pantalla-reloj span { font-size: 3.2vh; color: #d5e2da; text-transform: capitalize; }
+.pantalla-insignias { display: flex; align-items: center; gap: 1vw; margin-left: auto; min-width: 0; }
+.pantalla-dia-tipo { font: 800 2.8vh 'Manrope', sans-serif; padding: 0.8vh 1.2vw; border-radius: 999px; background: #2b4a39; color: #eaf6ee; white-space: nowrap; }
+.pantalla-dia-tipo.tipo-finde { background: #3d4a78; }
+.pantalla-dia-tipo.tipo-festivo { background: #7a4a2b; }
+.pantalla-dia-tipo.tipo-vacaciones { background: #2b5f7a; }
+.pantalla-turno { display: grid; padding: 0.6vh 1.2vw; border-radius: 1.6vh; background: #f0c674; color: #1d1a12; line-height: 1.15; }
+.pantalla-turno strong { font: 800 3.2vh 'Manrope', sans-serif; white-space: nowrap; }
+.pantalla-turno small { font-size: 2vh; font-weight: 600; color: #3d3420; white-space: nowrap; }
+.pantalla-volver { font-size: 2.2vh; color: #c5d5cb; text-decoration: none; padding: 0.8vh 1vw; border-radius: 1.2vh; border: 0.2vh solid #3b5648; white-space: nowrap; }
 
-.pantalla-inferior { display: grid; grid-template-columns: 3fr 1fr; gap: 1.6vw; min-height: 0; }
-.pantalla-semana, .pantalla-compra { padding: 1.8vh 1.4vw; border-radius: 2vh; background: #21352c; min-height: 0; overflow: hidden; }
-.pantalla-semana h2, .pantalla-compra h2 { font-size: 2.8vh; margin-bottom: 1.2vh; }
-.pantalla-compra h2 small { font-weight: 500; color: #b9c9bf; font-size: 2.1vh; }
-.pantalla-semana-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6vw; }
-.pantalla-semana-dia { display: grid; gap: 0.6vh; padding: 1vh 0.6vw; border-radius: 1.2vh; background: #1a2b23; font-size: 2.1vh; min-width: 0; }
-.pantalla-semana-dia strong { font-size: 2.4vh; color: #a9c7b4; }
-.pantalla-semana-dia span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pantalla-semana-dia em { font-style: normal; }
-.pantalla-semana-dia.es-hoy { background: #2b4a39; box-shadow: inset 0 0 0 0.3vh #5fbf85; }
-.pantalla-compra ul { list-style: none; margin: 0; padding: 0; columns: 2; font-size: 2.1vh; }
-.pantalla-compra li { break-inside: avoid; padding: 0.2vh 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pantalla-compra p { font-size: 2.3vh; color: #b9c9bf; }
+.pantalla-cuerpo { display: grid; gap: 1.4vh 1.2vw; min-height: 0; }
+.pantalla-cuerpo.sin-agenda { grid-template-columns: 1.7fr 1fr 0.75fr; grid-template-areas: 'rutinas comidas compra'; }
+.pantalla-cuerpo.con-agenda { grid-template-columns: 1.7fr 1fr 0.75fr; grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: 'rutinas comidas agenda' 'rutinas comidas compra'; }
+.pantalla-rutinas { grid-area: rutinas; }
+.pantalla-comidas { grid-area: comidas; }
+.pantalla-agenda { grid-area: agenda; }
+.pantalla-compra { grid-area: compra; }
+
+.pantalla-bloque { display: flex; flex-direction: column; gap: 1.2vh; padding: 1.8vh 1.3vw; border-radius: 2.2vh; background: #1c2e26; min-height: 0; overflow: hidden; }
+.pantalla-bloque h2 { font-size: 3.4vh; display: flex; align-items: baseline; gap: 0.8vw; }
+.pantalla-bloque h2 small { font-weight: 500; color: #b9c9bf; font-size: 2.2vh; }
+
+.pantalla-rutinas-grid { display: grid; grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.2vh; min-height: 0; flex: 1; }
+.pantalla-rutinas-grid:has(> :only-child) { grid-template-columns: 1fr; }
+.pantalla-nino { display: flex; flex-direction: column; gap: 0.8vh; padding: 1.2vh 1vw; border-radius: 1.6vh; background: #243a30; min-height: 0; overflow: hidden; }
+.pantalla-nino header { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6vw; }
+.pantalla-nino h3 { font-size: 3.4vh; }
+.pantalla-puntos { font: 800 2.8vh 'Manrope', sans-serif; color: #f0c674; white-space: nowrap; }
+.pantalla-progreso-fila { display: flex; align-items: center; gap: 0.6vw; font-size: 2.4vh; font-weight: 700; }
+.pantalla-progreso { flex: 1; height: 1.4vh; border-radius: 999px; background: #14231c; overflow: hidden; }
+.pantalla-progreso span { display: block; height: 100%; background: #5fbf85; }
+.pantalla-nino ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35vh 0.6vw; align-content: start; min-height: 0; overflow: hidden; }
+.pantalla-nino li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6vw; padding: 0.35vh 0.6vw; border-radius: 1vh; background: #1a2b23; font-size: 2.35vh; }
+.pantalla-nino li.ahora { box-shadow: inset 0.4vh 0 0 #f0c674; }
+.pantalla-nino li.hecha .pantalla-tarea { text-decoration: line-through; color: #9fb3a7; }
+.pantalla-nino li small { font-size: 1.9vh; color: #a9c7b4; }
+.pantalla-check { width: 2.6vh; height: 2.6vh; border-radius: 0.8vh; border: 0.3vh solid #7fa08d; display: grid; place-items: center; font-size: 2.2vh; color: #5fbf85; }
+.pantalla-tarea { line-height: 1.15; overflow-wrap: anywhere; }
+
+.pantalla-comidas { background: #21352c; }
+.pantalla-momento { display: grid; gap: 0.3vh; padding: 1vh 1vw; border-radius: 1.4vh; background: #1a2b23; }
+.pantalla-momento.destacada { background: #2b4a39; box-shadow: inset 0 0 0 0.4vh #5fbf85; }
+.pantalla-momento-nombre { font-size: 2.5vh; color: #a9c7b4; font-weight: 700; }
+.pantalla-plato { font: 800 3.6vh/1.15 'Manrope', sans-serif; overflow-wrap: anywhere; }
+.pantalla-momento.destacada .pantalla-plato { font-size: 5vh; }
+.pantalla-momento small { font-size: 2.2vh; color: #f0c674; }
+.pantalla-desayunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4vh; font-size: 3vh; }
+.pantalla-desayuno-compacto { margin: 0; font-size: 2.2vh; color: #b9c9bf; }
+.pantalla-manana { margin: auto 0 0; font-size: 2.3vh; color: #c5d5cb; }
+
+.pantalla-agenda ul, .pantalla-compra ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5vh; min-height: 0; overflow: hidden; }
+.pantalla-agenda li { display: grid; grid-template-columns: auto 1fr; gap: 0.2vh 0.6vw; align-items: baseline; font-size: 2.4vh; }
+.pantalla-agenda-cuando { color: #f0c674; font-weight: 700; white-space: nowrap; }
+.pantalla-agenda-titulo { overflow-wrap: anywhere; }
+.pantalla-agenda li small { color: #a9c7b4; font-size: 2vh; }
+.pantalla-compra ul { grid-template-columns: 1fr; font-size: 2.4vh; }
+.pantalla-compra li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pantalla-compra li::before { content: '• '; color: #5fbf85; }
+.pantalla-vacio { margin: 0; font-size: 2.4vh; color: #b9c9bf; }
 .pantalla-aviso { position: fixed; right: 1.5vw; bottom: 1vh; margin: 0; padding: 0.6vh 1vw; border-radius: 1vh; background: #8a3b2e; font-size: 2vh; }
 
 @media (orientation: portrait), (max-width: 900px) {
-  .pantalla { height: auto; overflow: auto; grid-template-rows: auto; }
-  .pantalla-principal, .pantalla-inferior { grid-template-columns: 1fr; }
-  .pantalla-semana-grid { grid-template-columns: repeat(2, 1fr); }
+  html:has(.pantalla), body:has(.pantalla) { overflow: auto; height: auto; }
+  .pantalla { height: auto; min-height: 100vh; overflow: visible; }
+  .pantalla-cabecera { flex-wrap: wrap; }
+  .pantalla-cuerpo.sin-agenda, .pantalla-cuerpo.con-agenda { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: 'rutinas' 'comidas' 'agenda' 'compra'; }
+  .pantalla-rutinas-grid { grid-template-columns: 1fr; }
 }
+
+.pantalla-compra h2 { flex-wrap: wrap; }
+.pantalla-compra h2 small { white-space: nowrap; }

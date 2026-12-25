@@ -136,3 +136,33 @@ button:focus:not(:focus-visible) { outline: none; }
 .ajuste-bloqueado .config-add { min-height: 48px; padding: 0 18px; font-size: 15px; }
 
 .rewards-adult-note { margin: -6px 0 14px; font-size: 14px; }
+
+/* Fase 2: tipo de día, turno de trabajo y comidas según la hora */
+.day-type-pill, .work-shift-pill {
+  display: inline-flex; align-items: center; gap: 0.3em; margin-left: 0.5em;
+  padding: 0.15em 0.7em; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  letter-spacing: 0; text-transform: none; vertical-align: middle;
+  background: #e3f1e8; color: #1f5138;
+}
+.day-type-finde { background: #e6e8f7; color: #2f3a78; }
+.day-type-festivo { background: #fbe9dc; color: #7a3f1d; }
+.day-type-vacaciones { background: #dff0f7; color: #1d5270; }
+.work-shift-pill { background: #fdf1d6; color: #5a4410; }
+
+.today-meals { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.4rem 0 0.9rem; }
+.today-meal { display: grid; gap: 0.15rem; margin: 0; padding: 0.6rem 0.8rem; border-radius: 12px; background: #f4f6f3; }
+.today-meal span { font-size: 0.8rem; color: #5d6b63; font-weight: 600; }
+.today-meal strong { font-size: 1.05rem; }
+.today-meals-destacado .today-meal.is-focus { background: #e3f1e8; box-shadow: inset 0 0 0 2px #5fbf85; }
+.today-meals-destacado .today-meal.is-focus strong { font-size: 1.35rem; }
+.breakfast-compact { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+.breakfast-compact h2 { font-size: 1.05rem; }
+.breakfast-compact-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.95rem; color: #4d5b53; }
+
+.day-mode-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.day-mode-button {
+  min-height: 48px; padding: 0.5rem 1rem; border-radius: 999px; border: 2px solid #cfdcd4;
+  background: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.day-mode-button.selected { background: #2b4a39; border-color: #2b4a39; color: #fff; }
+@media (max-width: 600px) { .today-meals { grid-template-columns: 1fr; } }
