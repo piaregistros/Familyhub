@@ -158,7 +158,13 @@ export default function Pantalla() {
                   </ul>
                 )}
             </div>
-          ) : desayunos.length > 0 && (
+          ) : null}
+          {foco === 'desayuno' && tipoDia === 'cole' && hoy?.almuerzo?.plato_id && (
+            <p className="pantalla-almuerzo-cole">
+              🎒 Almuerzo cole: <strong>{icono(hoy.almuerzo.plato_id)} {nombre(hoy.almuerzo.plato_id) ?? '—'}</strong>
+            </p>
+          )}
+          {foco !== 'desayuno' && desayunos.length > 0 && (
             <p className="pantalla-desayuno-compacto">
               🥐 Desayuno: {desayunos.map((d) => `${d.nombre}: ${d.icono ?? ''} ${d.opcion ?? '—'}`).join(' · ')}
             </p>

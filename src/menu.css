@@ -73,3 +73,26 @@
   .menu-persona { grid-template-columns: 1fr; }
 }
 .cena-resumen { margin: 12px 0 4px; font-size: 15px; }
+
+/* Almuerzos de cole, propuesta semanal y atajos de la compra */
+.menu-fila-almuerzo .menu-momento { color: #8a5a00; }
+.menu-celda.dia-cole { background: #fff8e8; border-color: #f1d9a0; }
+.menu-celda.sin-cole { opacity: 0.6; }
+.compra-atajos { display: flex; gap: 8px; flex-wrap: wrap; }
+.propuesta-aplicada { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.propuesta { margin: 0 0 16px; border: 2px solid #cfe3d4; }
+.propuesta-origen { font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #eef5ef; white-space: nowrap; }
+.propuesta-origen.origen-ia { background: #ecebff; }
+.propuesta-tabla { display: grid; gap: 6px; margin: 10px 0; }
+.propuesta-fila { display: grid; grid-template-columns: minmax(120px, 1.1fr) repeat(3, minmax(0, 1.3fr)); gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: #f7f9f7; }
+.propuesta-fila.dia-cole { background: #fff8e8; }
+.propuesta-cabecera { background: transparent; font-weight: 700; color: #4d5f55; font-size: 14px; }
+.propuesta-fila [role="rowheader"] { display: grid; gap: 1px; }
+.propuesta-fila small { color: #6b7a71; }
+.propuesta-turno { color: #2f5d8a !important; }
+.plato-tipos { display: block; color: #6b7a71; }
+.plato-tipos-form { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 1px solid #e3e9e4; border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+@media (max-width: 700px) {
+  .propuesta-fila { grid-template-columns: 1fr; }
+  .propuesta-cabecera { display: none; }
+}

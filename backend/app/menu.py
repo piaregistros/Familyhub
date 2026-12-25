@@ -14,12 +14,14 @@ import sqlite3
 import unicodedata
 from datetime import date, timedelta
 
-from . import reloj
+from . import calendario_escolar, reloj
 from .db import subir_revision
 from .reglas import ErrorRegla, _fecha, _texto, miembro, nuevo_id
 
-MOMENTOS = ("comida", "cena")
-TABLA_MOMENTO = {"comida": "comida", "cena": "cena"}
+MOMENTOS = ("almuerzo", "comida", "cena")
+TABLA_MOMENTO = {"almuerzo": "almuerzo", "comida": "comida", "cena": "cena"}
+TIPOS_PLATO = ("almuerzo", "comida", "cena")
+TIPOS_POR_DEFECTO = ["comida", "cena"]
 
 CATEGORIAS = (
     ("frutas_verduras", "Frutas y verduras"),
@@ -91,11 +93,42 @@ def _leer_ingredientes(texto: str | None) -> list[dict]:
     return datos if isinstance(datos, list) else []
 
 
+def leer_tipos(texto) -> list[str]:
+    """Tipos de un plato (almuerzo, comida, cena) desde la columna JSON; si falta o está mal, comida y cena."""
+    if isinstance(texto, list):
+        datos = texto
+    else:
+        try:
+            datos = json.loads(texto or "null")
+        except (ValueError, TypeError):
+            datos = None
+    if not isinstance(datos, list):
+        return list(TIPOS_POR_DEFECTO)
+    tipos = [t for t in TIPOS_PLATO if t in datos]
+    return tipos or list(TIPOS_POR_DEFECTO)
+
+
+def _tipos_entrada(valor) -> list[str]:
+    if isinstance(valor, str):
+        valor = [v.strip() for v in re.split(r"[,\s]+", valor) if v.strip()]
+    if not isinstance(valor, list):
+        raise ErrorRegla("Los tipos del plato deben ser una lista")
+    desconocidos = [v for v in valor if v not in TIPOS_PLATO]
+    if desconocidos:
+        raise ErrorRegla("Los tipos del plato solo pueden ser almuerzo, comida o cena")
+    tipos = [t for t in TIPOS_PLATO if t in valor]
+    if not tipos:
+        raise ErrorRegla("Marca al menos un tipo: almuerzo de cole, comida o cena")
+    return tipos
+
+
 def platos(conn: sqlite3.Connection) -> list[dict]:
     salida = []
-    for f in conn.execute("SELECT id, etiqueta, icono, orden, ingredientes, categoria FROM opcion_cena ORDER BY orden"):
+    for f in conn.execute("SELECT id, etiqueta, icono, orden, ingredientes, categoria, tipos, rapido FROM opcion_cena ORDER BY orden"):
         p = dict(f)
         p["ingredientes"] = _leer_ingredientes(p["ingredientes"])
+        p["tipos"] = leer_tipos(p["tipos"])
+        p["rapido"] = bool(p["rapido"])
         salida.append(p)
     return salida
 
@@ -107,7 +140,7 @@ def _plato_existe(conn: sqlite3.Connection, opcion_id: str) -> None:
 
 def _momento(valor: str) -> str:
     if valor not in MOMENTOS:
-        raise ErrorRegla("El momento debe ser «comida» o «cena»")
+        raise ErrorRegla("El momento debe ser «almuerzo», «comida» o «cena»")
     return valor
 
 
@@ -118,7 +151,10 @@ def lunes_semana(valor: str | None) -> date:
 # --------------------------------------------------------------------------- catálogo de platos
 
 def guardar_plato(conn: sqlite3.Connection, plato_id: str | None, datos: dict) -> str:
-    """Crea o edita un plato del catálogo (nombre, icono, categoría e ingredientes)."""
+    """Crea o edita un plato del catálogo (nombre, icono, categoría, ingredientes, tipos y si es rápido).
+
+    Si no se envían ``tipos`` o ``rapido`` al editar, se conservan los que tenía.
+    """
     etiqueta = _texto(datos.get("etiqueta"), "el nombre del plato", 80)
     icono = (datos.get("icono") or "🍽️").strip()[:8] or "🍽️"
     categoria = _categoria(datos.get("categoria"))
@@ -130,18 +166,26 @@ def guardar_plato(conn: sqlite3.Connection, plato_id: str | None, datos: dict) -
         _plato_existe(conn, plato_id)
         if repetido and repetido["id"] != plato_id:
             raise ErrorRegla("Ya hay un plato con ese nombre", 409)
+        actual = conn.execute("SELECT tipos, rapido FROM opcion_cena WHERE id = ?", (plato_id,)).fetchone()
+        tipos = _tipos_entrada(datos["tipos"]) if datos.get("tipos") is not None else leer_tipos(actual["tipos"])
+        rapido = bool(datos["rapido"]) if datos.get("rapido") is not None else bool(actual["rapido"])
         conn.execute(
-            "UPDATE opcion_cena SET etiqueta = ?, icono = ?, categoria = ?, ingredientes = ? WHERE id = ?",
-            (etiqueta, icono, categoria, json.dumps(ingredientes, ensure_ascii=False), plato_id),
+            "UPDATE opcion_cena SET etiqueta = ?, icono = ?, categoria = ?, ingredientes = ?, tipos = ?, rapido = ? WHERE id = ?",
+            (etiqueta, icono, categoria, json.dumps(ingredientes, ensure_ascii=False),
+             json.dumps(tipos), int(rapido), plato_id),
         )
     else:
         if repetido:
             raise ErrorRegla("Ya hay un plato con ese nombre", 409)
+        tipos = _tipos_entrada(datos["tipos"]) if datos.get("tipos") is not None else list(TIPOS_POR_DEFECTO)
+        rapido = bool(datos.get("rapido"))
         plato_id = nuevo_id("p")
         orden = conn.execute("SELECT COALESCE(MAX(orden), -1) + 1 FROM opcion_cena").fetchone()[0]
         conn.execute(
-            "INSERT INTO opcion_cena (id, etiqueta, icono, orden, categoria, ingredientes) VALUES (?, ?, ?, ?, ?, ?)",
-            (plato_id, etiqueta, icono, orden, categoria, json.dumps(ingredientes, ensure_ascii=False)),
+            "INSERT INTO opcion_cena (id, etiqueta, icono, orden, categoria, ingredientes, tipos, rapido)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (plato_id, etiqueta, icono, orden, categoria, json.dumps(ingredientes, ensure_ascii=False),
+             json.dumps(tipos), int(rapido)),
         )
     subir_revision(conn)
     return plato_id
@@ -157,7 +201,7 @@ def borrar_plato(conn: sqlite3.Connection, plato_id: str) -> None:
 
 def planificar(conn: sqlite3.Connection, fecha: str, momento: str, opcion_id: str | None,
                por_persona: dict | None = None) -> None:
-    """Pone (o quita, con opcion_id None) el plato de una comida o cena.
+    """Pone (o quita, con opcion_id None) el plato de un almuerzo, comida o cena.
 
     ``por_persona``: {miembro_id: opcion_id | None}. None en un miembro = come el plato del día.
     Si no se envía, se conservan los platos por persona que ya hubiera (salvo al quitar el plato del día).
@@ -210,7 +254,7 @@ def marcar_presencia(conn: sqlite3.Connection, fecha: str, miembro_id: str, mome
 
 
 def copiar_semana(conn: sqlite3.Connection, destino: str | None, sobrescribir: bool = False) -> dict:
-    """Copia el menú (comida, cena, platos por persona y quién come fuera) de la semana anterior a ``destino``.
+    """Copia el menú (almuerzo, comida, cena, platos por persona y quién come fuera) de la semana anterior a ``destino``.
 
     Sin ``sobrescribir`` solo rellena los huecos: lo que ya esté planificado en la semana destino se conserva.
     """
@@ -281,7 +325,7 @@ def semana_menu(conn: sqlite3.Connection, semana: str | None = None) -> dict:
     dias = []
     for i in range(7):
         dia = (lunes + timedelta(days=i)).isoformat()
-        entrada: dict = {"fecha": dia}
+        entrada: dict = {"fecha": dia, "tipo_dia": calendario_escolar.tipo_dia_auto(date.fromisoformat(dia))}
         for m in MOMENTOS:
             no_comen = [p["id"] for p in personas if p["id"] in fuera.get((dia, m), [])]
             entrada[m] = {
@@ -305,7 +349,7 @@ def semana_menu(conn: sqlite3.Connection, semana: str | None = None) -> dict:
 
 def origen_tiene_menu(conn: sqlite3.Connection, lunes: date) -> bool:
     desde, hasta = lunes.isoformat(), (lunes + timedelta(days=6)).isoformat()
-    for tabla in ("comida", "cena"):
+    for tabla in ("almuerzo", "comida", "cena"):
         if conn.execute(f"SELECT 1 FROM {tabla} WHERE fecha BETWEEN ? AND ? LIMIT 1", (desde, hasta)).fetchone():
             return True
     return False

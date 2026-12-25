@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
-import { etiquetaSemana, formatoCorto, sumarDias } from '../lib/fechas';
+import { etiquetaSemana, formatoCorto, lunesDe, sumarDias } from '../lib/fechas';
 import { agruparCompra, detalleArticulo, leerArticuloManual } from '../lib/menu';
 import type { ListaCompra as Lista } from '../types/family';
 import '../menu.css';
@@ -73,6 +73,14 @@ export default function ListaCompra({ hoy, revision, semanaInicial, onError }: P
             <button type="button" onClick={() => setSemana(sumarDias(lunes, -7))} aria-label="Semana anterior">‹</button>
             <strong>{etiquetaSemana(lunes, hoy)}</strong>
             <button type="button" onClick={() => setSemana(sumarDias(lunes, 7))} aria-label="Semana siguiente">›</button>
+          </div>
+          <div className="compra-atajos" role="group" aria-label="Ir a esta semana o a la siguiente">
+            <button type="button" className={`config-add ${lunes === lunesDe(hoy) ? '' : 'secundario'}`}
+              aria-pressed={lunes === lunesDe(hoy)} onClick={() => setSemana(lunesDe(hoy))}>Esta semana</button>
+            <button type="button" className={`config-add ${lunes === sumarDias(lunesDe(hoy), 7) ? '' : 'secundario'}`}
+              aria-pressed={lunes === sumarDias(lunesDe(hoy), 7)} onClick={() => setSemana(sumarDias(lunesDe(hoy), 7))}>
+              Semana siguiente
+            </button>
           </div>
           <label className="config-check">
             <input type="checkbox" checked={ocultarComprados} onChange={(e) => setOcultarComprados(e.target.checked)} /> Ocultar comprados

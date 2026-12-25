@@ -139,6 +139,61 @@ def cargar_demo(conn: sqlite3.Connection) -> None:
         )
 
 
+# Almuerzos de cole de ejemplo (editables y borrables desde «Platos e ingredientes»).
+ALMUERZOS_BASE = [
+    # id, etiqueta, icono, ingredientes [(nombre, cantidad, categoria)]
+    ("a-fruta", "Fruta variada", "🍎", [("Plátano", "2", "frutas_verduras"), ("Manzana", "2", "frutas_verduras"), ("Mandarina", "2", "frutas_verduras")]),
+    ("a-bocadillo-pavo", "Bocadillo de pavo y queso", "🥖", [("Pan de bocadillo", "2", "panaderia"), ("Pechuga de pavo", "", "carne_pescado"), ("Queso en lonchas", "", "lacteos_huevos")]),
+    ("a-yogur-galletas", "Yogur bebible y galletas", "🥛", [("Yogur bebible", "2", "lacteos_huevos"), ("Galletas", "", "despensa")]),
+    ("a-manzana-frutos-secos", "Manzana y frutos secos", "🥜", [("Manzana", "2", "frutas_verduras"), ("Frutos secos", "", "despensa")]),
+    ("a-sandwich-cacahuete", "Sándwich de mantequilla de cacahuete", "🥪", [("Pan de molde", "", "panaderia"), ("Mantequilla de cacahuete", "", "despensa")]),
+]
+
+# Platos de la semilla que son rápidos (solo se marcan si siguen con su id original).
+PLATOS_RAPIDOS_SEMILLA = ("c-tortilla", "c-sopa", "c-pizza", "c-sobras")
+
+
+def _hay_almuerzo(conn: sqlite3.Connection) -> bool:
+    for (tipos,) in conn.execute("SELECT tipos FROM opcion_cena"):
+        try:
+            if "almuerzo" in json.loads(tipos or "[]"):
+                return True
+        except (ValueError, TypeError):
+            continue
+    return False
+
+
+def asegurar_almuerzos_base(conn: sqlite3.Connection) -> int:
+    """Si el catálogo no tiene ningún plato de almuerzo, añade los 5 almuerzos de cole de ejemplo. Devuelve cuántos añadió."""
+    if "tipos" not in {f[1] for f in conn.execute("PRAGMA table_info(opcion_cena)")}:
+        return 0
+    if _hay_almuerzo(conn):
+        return 0
+    orden = conn.execute("SELECT COALESCE(MAX(orden), -1) + 1 FROM opcion_cena").fetchone()[0]
+    n = 0
+    for id_, etiqueta, icono, ingredientes in ALMUERZOS_BASE:
+        if conn.execute("SELECT 1 FROM opcion_cena WHERE id = ? OR lower(trim(etiqueta)) = lower(?)", (id_, etiqueta)).fetchone():
+            continue
+        conn.execute(
+            "INSERT INTO opcion_cena (id, etiqueta, icono, orden, categoria, ingredientes, tipos, rapido)"
+            " VALUES (?, ?, ?, ?, 'otros', ?, '[\"almuerzo\"]', 1)",
+            (id_, etiqueta, icono, orden + n, json.dumps(
+                [{"nombre": nom, "cantidad": cant, "categoria": cat} for nom, cant, cat in ingredientes], ensure_ascii=False)),
+        )
+        n += 1
+    return n
+
+
+def marcar_platos_rapidos(conn: sqlite3.Connection) -> int:
+    """Marca como rápidos los platos de la semilla Tortilla, Sopa, Pizza y Sobras (por id, sin tocar platos propios)."""
+    if "rapido" not in {f[1] for f in conn.execute("PRAGMA table_info(opcion_cena)")}:
+        return 0
+    marcas = ", ".join("?" for _ in PLATOS_RAPIDOS_SEMILLA)
+    return conn.execute(
+        f"UPDATE opcion_cena SET rapido = 1 WHERE rapido = 0 AND id IN ({marcas})", PLATOS_RAPIDOS_SEMILLA
+    ).rowcount
+
+
 def sembrar_si_vacia(conn: sqlite3.Connection, modo: str) -> bool:
     """Carga la semilla solo una vez, en una base de datos nueva. Devuelve True si cargó algo."""
     if leer_meta(conn, "semilla") is not None:
@@ -152,5 +207,8 @@ def sembrar_si_vacia(conn: sqlite3.Connection, modo: str) -> bool:
         else:
             modo = "real"
             cargar_real(conn)
+    if not hay_datos and modo != "vacio":
+        marcar_platos_rapidos(conn)
+        asegurar_almuerzos_base(conn)
     escribir_meta(conn, "semilla", modo if not hay_datos else "existente")
     return not hay_datos

@@ -235,3 +235,22 @@ def turno_trabajo() -> dict:
         "hoy": turno_del_dia(eventos, hoy),
         "manana": turno_del_dia(eventos, hoy + timedelta(days=1)),
     }
+
+
+def turnos_en_rango(desde: date, hasta: date) -> dict[str, dict | None] | None:
+    """Turno de Pablo para cada día entre ``desde`` y ``hasta`` (incluidos), con la misma caché del iCal.
+
+    Devuelve {"AAAA-MM-DD": {"titulo", "detalle"} | None}, o None si el calendario no está configurado o no se pudo leer.
+    """
+    url = config.turnos_ics_url()
+    if not url:
+        return None
+    eventos = _eventos(url)
+    if eventos is None:
+        return None
+    salida: dict[str, dict | None] = {}
+    dia = desde
+    while dia <= hasta:
+        salida[dia.isoformat()] = turno_del_dia(eventos, dia)
+        dia += timedelta(days=1)
+    return salida

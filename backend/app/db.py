@@ -278,10 +278,71 @@ def marcar_tareas_escolares(conn: sqlite3.Connection) -> int:
     ).rowcount
 
 
+def _recrear_con_almuerzo(conn: sqlite3.Connection, tabla: str) -> None:
+    """SQLite no permite cambiar un CHECK: se recrea la tabla admitiendo momento «almuerzo» y se copian los datos."""
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (tabla,)).fetchone()
+    if not sql or "'almuerzo'" in sql[0]:
+        return
+    if tabla == "comida_persona":
+        nuevo = """
+        CREATE TABLE comida_persona_nueva (
+            fecha TEXT NOT NULL,
+            momento TEXT NOT NULL CHECK (momento IN ('almuerzo', 'comida', 'cena')),
+            miembro_id TEXT NOT NULL REFERENCES miembro(id),
+            opcion_id TEXT NOT NULL REFERENCES opcion_cena(id) ON DELETE CASCADE,
+            PRIMARY KEY (fecha, momento, miembro_id)
+        )"""
+        columnas = "fecha, momento, miembro_id, opcion_id"
+    elif tabla == "presencia":
+        nuevo = """
+        CREATE TABLE presencia_nueva (
+            fecha TEXT NOT NULL,
+            miembro_id TEXT NOT NULL REFERENCES miembro(id),
+            momento TEXT NOT NULL CHECK (momento IN ('almuerzo', 'comida', 'cena')),
+            en_casa INTEGER NOT NULL DEFAULT 1 CHECK (en_casa IN (0, 1)),
+            PRIMARY KEY (fecha, miembro_id, momento)
+        )"""
+        columnas = "fecha, miembro_id, momento, en_casa"
+    else:
+        raise ValueError(tabla)
+    conn.execute(nuevo)
+    conn.execute(f"INSERT INTO {tabla}_nueva ({columnas}) SELECT {columnas} FROM {tabla}")
+    antes = conn.execute(f"SELECT COUNT(*) FROM {tabla}").fetchone()[0]
+    despues = conn.execute(f"SELECT COUNT(*) FROM {tabla}_nueva").fetchone()[0]
+    if antes != despues:
+        raise RuntimeError(f"La migración 4 no copió todas las filas de {tabla}")
+    conn.execute(f"DROP TABLE {tabla}")
+    conn.execute(f"ALTER TABLE {tabla}_nueva RENAME TO {tabla}")
+
+
+def _m4_almuerzos_y_catalogo(conn: sqlite3.Connection) -> None:
+    """Almuerzos de cole: nueva tabla `almuerzo` (plato de cada día), `comida_persona` y `presencia` admiten
+    momento «almuerzo», y el catálogo de platos gana `tipos` (almuerzo/comida/cena) y `rapido`
+    (plato rápido para días de turno largo o guardia). Añade 5 almuerzos de cole de ejemplo si no hay ninguno."""
+    from .semilla import asegurar_almuerzos_base, marcar_platos_rapidos
+
+    columnas = _columnas_de(conn, "opcion_cena")
+    if "tipos" not in columnas:
+        conn.execute("ALTER TABLE opcion_cena ADD COLUMN tipos TEXT NOT NULL DEFAULT '[\"comida\",\"cena\"]'")
+    if "rapido" not in columnas:
+        conn.execute("ALTER TABLE opcion_cena ADD COLUMN rapido INTEGER NOT NULL DEFAULT 0")
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS almuerzo (
+            fecha TEXT PRIMARY KEY,
+            opcion_id TEXT NOT NULL REFERENCES opcion_cena(id) ON DELETE CASCADE
+        )
+    """)
+    _recrear_con_almuerzo(conn, "comida_persona")
+    _recrear_con_almuerzo(conn, "presencia")
+    marcar_platos_rapidos(conn)
+    asegurar_almuerzos_base(conn)
+
+
 MIGRACIONES: list[Callable[[sqlite3.Connection], None]] = [
     _m1_inicial,
     _m2_menu_y_compra,
     _m3_tipo_dia,
+    _m4_almuerzos_y_catalogo,
 ]
 
 

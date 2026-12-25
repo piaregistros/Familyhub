@@ -27,6 +27,7 @@ TABLAS = [
     "desayuno",
     "cena",
     "comida",
+    "almuerzo",
     "comida_persona",
     "presencia",
     "compra_manual",
@@ -87,6 +88,14 @@ def importar(conn: sqlite3.Connection, copia: dict[str, Any]) -> dict[str, int]:
                 except sqlite3.IntegrityError as exc:
                     raise ErrorRegla(f"La copia tiene datos incoherentes en {tabla}: {exc}") from None
             cuentas[tabla] = len(filas)
+            if tabla == "opcion_cena":
+                # Copia anterior a los almuerzos de cole: los platos quedan como comida y cena (valores por defecto)
+                # y se añaden los almuerzos de ejemplo si no hay ninguno.
+                from .semilla import asegurar_almuerzos_base, marcar_platos_rapidos
+
+                if any(isinstance(f, dict) and "rapido" not in f for f in filas):
+                    marcar_platos_rapidos(conn)
+                asegurar_almuerzos_base(conn)
             if tabla == "tarea" and any(isinstance(f, dict) and "tipo_dia" not in f for f in filas):
                 # Copia anterior a la fase 2: recuperar qué tareas son de días de cole.
                 marcar_tareas_escolares(conn)

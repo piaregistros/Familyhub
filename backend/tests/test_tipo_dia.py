@@ -17,7 +17,7 @@ def test_semilla_marca_deberes_y_mochila_como_cole(conn):
     assert tipos["t-laura-mochila"] == "cole"
     assert tipos["t-alvaro-deberes"] == "cole"
     assert tipos["t-laura-cama"] == "todos"
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 3
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == db.version_esquema() == 4
 
 
 def test_migracion_3_desde_version_2(tmp_path, monkeypatch):
@@ -41,8 +41,8 @@ def test_migracion_3_desde_version_2(tmp_path, monkeypatch):
                 (id_, titulo),
             )
     assert "tipo_dia" not in db._columnas_de(c, "tarea")
-    assert migrar(c) == 3
-    assert migrar(c) == 3
+    assert migrar(c) == db.version_esquema()
+    assert migrar(c) == db.version_esquema()
     tipos = _tipos(c)
     assert tipos == {"t-laura-deberes": "cole", "t-laura-mochila": "cole", "t-otra": "cole", "t-laura-cama": "todos"}
     c.close()

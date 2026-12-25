@@ -1,5 +1,5 @@
 // Cliente de la API. Todas las escrituras llevan la cabecera X-Familyhub (protección CSRF del backend).
-import type { Canje, Disposicion, Estado, ModoDia, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato } from './types/family';
+import type { Canje, Disposicion, Estado, ModoDia, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato, PropuestaMenu } from './types/family';
 
 export class ApiError extends Error {
   status: number;
@@ -94,6 +94,9 @@ export const api = {
     peticion<Ok>('PUT', '/api/menu/presencia', { fecha, miembro_id: miembroId, momento, en_casa: enCasa }),
   copiarSemanaAnterior: (semana: string, sobrescribir = false) =>
     peticion<Ok & { copiados: number }>('POST', '/api/menu/copiar-semana-anterior', { semana, sobrescribir }),
+  proponerMenu: (lunes: string) => peticion<PropuestaMenu>('POST', '/api/menu/proponer', { lunes }),
+  aplicarPropuesta: (propuesta: PropuestaMenu) =>
+    peticion<Ok & { aplicados: number; lunes: string }>('POST', '/api/menu/aplicar-propuesta', { lunes: propuesta.lunes, dias: propuesta.dias }),
   platos: () => peticion<Plato[]>('GET', '/api/platos'),
   crearPlato: (datos: Datos) => peticion<Ok & { id: string }>('POST', '/api/platos', datos),
   editarPlato: (id: string, datos: Datos) => peticion<Ok>('PUT', `/api/platos/${encodeURIComponent(id)}`, datos),

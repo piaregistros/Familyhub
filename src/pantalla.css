@@ -93,3 +93,5 @@ html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
 
 .pantalla-compra h2 { flex-wrap: wrap; }
 .pantalla-compra h2 small { white-space: nowrap; }
+
+.pantalla-almuerzo-cole { margin: 4px 0 6px; padding: 6px 10px; border-radius: 10px; background: #fff4d6; font-size: clamp(14px, 1.5vw, 20px); }

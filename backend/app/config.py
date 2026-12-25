@@ -62,3 +62,22 @@ def turnos_ics_url() -> str:
 def agenda_ics_url() -> str:
     """Dirección iCal privada del calendario familiar (opcional). Nunca se envía al navegador."""
     return os.environ.get("FAMILYHUB_AGENDA_ICS_URL", "").strip()
+
+
+def ia_url() -> str:
+    """URL base de la IA local compatible con OpenAI (LM Studio en el Mac mini), p. ej. http://100.68.49.74:1234/v1.
+    Solo la usa el servidor; nunca se envía al navegador."""
+    return os.environ.get("FAMILYHUB_IA_URL", "").strip().rstrip("/")
+
+
+def ia_modelo() -> str:
+    """Modelo de la IA local. Vacío = el primero que devuelva GET {url}/models."""
+    return os.environ.get("FAMILYHUB_IA_MODELO", "").strip()
+
+
+def ia_timeout() -> float:
+    try:
+        valor = float(os.environ.get("FAMILYHUB_IA_TIMEOUT", "25").strip() or 25)
+    except ValueError:
+        return 25.0
+    return valor if valor > 0 else 25.0

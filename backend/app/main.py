@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import agenda_ics, auth, config, copias, estado, menu, reglas, reloj, turnos
+from . import agenda_ics, auth, config, copias, estado, ia_menu, menu, reglas, reloj, turnos
 from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
@@ -392,6 +392,18 @@ def presencia_menu(datos: dict = Body(...), conn: sqlite3.Connection = Depends(r
             bool(datos.get("en_casa", True)),
         )
     return _ok()
+
+
+@app.post("/api/menu/proponer")
+def proponer_menu(datos: dict = Body(default={}), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    """Borrador de menú semanal (IA local Qwen o planificador automático). No guarda nada."""
+    return ia_menu.proponer(conn, datos.get("lunes"))
+
+
+@app.post("/api/menu/aplicar-propuesta")
+def aplicar_propuesta(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(**ia_menu.aplicar(conn, datos))
 
 
 @app.post("/api/menu/copiar-semana-anterior")

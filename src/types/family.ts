@@ -134,13 +134,15 @@ export interface Canje {
 
 // --------------------------------------------------------------------------- planificador de comidas
 
-export type Momento = 'comida' | 'cena';
 
 export interface Ingrediente {
   nombre: string;
   cantidad?: string;
   categoria?: string;
 }
+
+export type Momento = 'almuerzo' | 'comida' | 'cena';
+export type TipoPlato = Momento;
 
 export interface Plato {
   id: string;
@@ -149,6 +151,10 @@ export interface Plato {
   orden: number;
   categoria: string;
   ingredientes: Ingrediente[];
+  /** Para qué sirve el plato: almuerzo de cole, comida y/o cena. */
+  tipos: TipoPlato[];
+  /** Plato rápido, para días de turno largo o guardia. */
+  rapido: boolean;
 }
 
 export interface Categoria {
@@ -175,8 +181,28 @@ export interface ComidaDia {
 
 export interface DiaMenu {
   fecha: string;
+  /** Tipo de día según el calendario escolar (cole, finde, festivo, vacaciones). */
+  tipo_dia?: TipoDiaHoy;
+  almuerzo: ComidaDia;
   comida: ComidaDia;
   cena: ComidaDia;
+}
+
+export interface DiaPropuesta {
+  fecha: string;
+  tipo_dia: TipoDiaHoy;
+  turno: string | null;
+  almuerzo: string | null;
+  comida: string | null;
+  cena: string | null;
+}
+
+export interface PropuestaMenu {
+  lunes: string;
+  origen: 'ia' | 'local';
+  modelo: string | null;
+  nota: string;
+  dias: DiaPropuesta[];
 }
 
 export interface MenuSemana {
