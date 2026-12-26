@@ -1,0 +1,312 @@
+/* Barra táctil discreta del panel de pasillo (Uperfect 15.6" 1920x1080) */
+#fh-kiosk-root {
+  --fhk-bg: rgba(15, 23, 42, 0.88);
+  --fhk-bg-solid: #0f172a;
+  --fhk-surface: rgba(30, 41, 59, 0.92);
+  --fhk-border: rgba(148, 163, 184, 0.25);
+  --fhk-text: #f8fafc;
+  --fhk-muted: #94a3b8;
+  --fhk-ok: #10b981;
+  --fhk-warn: #f59e0b;
+  --fhk-danger: #ef4444;
+  --fhk-accent: #38bdf8;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: fixed;
+  z-index: 2147483000;
+  pointer-events: none;
+  inset: 0;
+}
+
+#fh-kiosk-root * {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.fhk-dock {
+  pointer-events: auto;
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--fhk-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--fhk-border);
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  color: var(--fhk-text);
+}
+
+.fhk-dock--bottom {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+}
+
+.fhk-dock--right {
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+
+.fhk-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  min-width: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--fhk-border);
+  background: var(--fhk-surface);
+  color: var(--fhk-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.fhk-btn:active {
+  transform: scale(0.97);
+}
+
+.fhk-btn--home {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  font-size: 18px;
+  padding: 0 14px;
+}
+
+.fhk-btn--alarm-ok {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.fhk-btn--alarm-warn {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.2);
+}
+
+.fhk-btn--alarm-danger {
+  border-color: rgba(239, 68, 68, 0.8);
+  background: rgba(239, 68, 68, 0.3);
+  animation: fhk-pulse 1.2s infinite;
+}
+
+.fhk-btn--alarm-muted {
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.fhk-btn--open {
+  border-color: rgba(245, 158, 11, 0.7);
+}
+
+.fhk-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.fhk-dot--ok { background: var(--fhk-ok); }
+.fhk-dot--warn { background: var(--fhk-warn); }
+.fhk-dot--danger { background: var(--fhk-danger); }
+.fhk-dot--muted { background: var(--fhk-muted); }
+
+/* Barra visual de progreso para pulsación larga */
+.fhk-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0%;
+  background: var(--fhk-accent);
+  transition: width 0.04s linear;
+  pointer-events: none;
+}
+
+.fhk-btn--holding {
+  border-color: var(--fhk-accent);
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.fhk-btn--holding .fhk-progress {
+  background: #38bdf8;
+}
+
+.fhk-hint {
+  font-size: 11px;
+  color: var(--fhk-muted);
+  font-weight: 500;
+}
+
+/* Modal / cajón táctil (alarma, apps, PIN) */
+.fhk-backdrop {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.68);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2147483010;
+}
+
+.fhk-sheet {
+  width: min(520px, 92vw);
+  background: var(--fhk-bg-solid);
+  border: 1px solid var(--fhk-border);
+  border-radius: 22px;
+  padding: 20px;
+  color: var(--fhk-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.fhk-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.fhk-sheet-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.fhk-close {
+  border: 1px solid var(--fhk-border);
+  background: var(--fhk-surface);
+  color: var(--fhk-text);
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.fhk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fhk-card-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--fhk-border);
+  background: var(--fhk-surface);
+  color: var(--fhk-text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: left;
+}
+
+.fhk-card-sub {
+  font-size: 12px;
+  color: var(--fhk-muted);
+  font-weight: 400;
+}
+
+/* Teclado numérico PIN */
+.fhk-pin-display {
+  text-align: center;
+  font-size: 28px;
+  letter-spacing: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--fhk-border);
+  border-radius: 12px;
+  min-height: 56px;
+}
+
+.fhk-pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.fhk-pin-key {
+  height: 56px;
+  border-radius: 12px;
+  border: 1px solid var(--fhk-border);
+  background: var(--fhk-surface);
+  color: var(--fhk-text);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fhk-pin-key--ok {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+.fhk-pin-error {
+  color: #fca5a5;
+  font-size: 13px;
+  text-align: center;
+  min-height: 20px;
+  margin-bottom: 8px;
+}
+
+/* Toast */
+.fhk-toast {
+  pointer-events: none;
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--fhk-bg-solid);
+  color: var(--fhk-text);
+  border: 1px solid var(--fhk-border);
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  z-index: 2147483030;
+}
+
+/* Overlays de reposo Fase 1 (atenuado) y Fase 2 (apagado limpio) */
+.fhk-sleep-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 2147483020;
+}
+
+.fhk-sleep-overlay--dimmed {
+  pointer-events: auto;
+}
+
+.fhk-sleep-overlay--standby {
+  pointer-events: auto;
+  opacity: 1 !important;
+}
+
+@keyframes fhk-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+  50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
