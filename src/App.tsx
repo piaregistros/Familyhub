@@ -173,9 +173,9 @@ export default function App() {
     await cargar();
   };
 
-  const desayuno = async (miembroId: string, opcionId: string) => {
+  const desayuno = async (miembroId: string, opcionId: string, fecha?: string) => {
     try {
-      await api.elegirDesayuno(miembroId, opcionId);
+      await api.elegirDesayuno(miembroId, opcionId, fecha);
     } catch (e) {
       avisarError(e);
     }
@@ -266,7 +266,7 @@ export default function App() {
             onSeleccionar={setSeleccionado}
             onMarcar={(t) => void marcar(t)}
             onReiniciar={reiniciar}
-            onDesayuno={(m, o) => void desayuno(m, o)}
+            onDesayuno={(m, o, fecha) => void desayuno(m, o, fecha)}
             onCanjear={canjear}
             onSemana={cambiarSemana}
             onNavegar={(destino) => { if (destino === 'config') void abrirConfig(); else setVista(destino); }}

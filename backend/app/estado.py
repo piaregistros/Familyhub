@@ -16,6 +16,7 @@ def _bool(fila: dict, *claves: str) -> dict:
 
 def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = False) -> dict:
     hoy = reloj.hoy()
+    manana = hoy + timedelta(days=1)
     lunes = reloj.lunes_de(semana or hoy)
     domingo = lunes + timedelta(days=6)
     saldos = reglas.saldos(conn)
@@ -53,6 +54,10 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
         f["miembro_id"]: f["opcion_id"]
         for f in conn.execute("SELECT miembro_id, opcion_id FROM desayuno WHERE fecha = ?", (hoy.isoformat(),))
     }
+    desayunos_manana = {
+        f["miembro_id"]: f["opcion_id"]
+        for f in conn.execute("SELECT miembro_id, opcion_id FROM desayuno WHERE fecha = ?", (manana.isoformat(),))
+    }
     opciones_cena = [dict(f) for f in conn.execute("SELECT * FROM opcion_cena ORDER BY orden")]
     cenas = {
         f["fecha"]: f["opcion_id"]
@@ -64,6 +69,7 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
     }
     return {
         "hoy": hoy.isoformat(),
+        "manana": manana.isoformat(),
         "ahora": reloj.ahora().isoformat(timespec="minutes"),
         "zona": str(config.zona()),
         "semana": {"desde": lunes.isoformat(), "hasta": domingo.isoformat()},
@@ -78,6 +84,7 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
         "eventos": eventos,
         "opciones_desayuno": opciones_desayuno,
         "desayunos": desayunos,
+        "desayunos_manana": desayunos_manana,
         "opciones_cena": opciones_cena,
         "cenas": cenas,
         "comidas": comidas,

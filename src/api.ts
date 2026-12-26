@@ -74,8 +74,8 @@ export const api = {
   anularCanje: (id: number) => peticion<Ok>('POST', `/api/canjes/${id}/anular`),
 
   guardarOpciones: (tipo: 'desayuno' | 'cena', opciones: Opcion[]) => peticion<Ok>('PUT', `/api/opciones/${tipo}`, opciones),
-  elegirDesayuno: (miembroId: string, opcionId: string) =>
-    peticion<Ok>('PUT', '/api/desayunos', { miembro_id: miembroId, opcion_id: opcionId }),
+  elegirDesayuno: (miembroId: string, opcionId: string, fecha?: string) =>
+    peticion<Ok>('PUT', '/api/desayunos', { miembro_id: miembroId, opcion_id: opcionId, ...(fecha ? { fecha } : {}) }),
   planificarCena: (fecha: string, opcionId: string | null) => peticion<Ok>('PUT', '/api/cenas', { fecha, opcion_id: opcionId }),
 
   crearEvento: (datos: Datos) => peticion<Ok>('POST', '/api/eventos', datos),

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Estado, ListaCompra, MenuSemana, Miembro, Tarea } from '../types/family';
-import { diasDeSemana, DIAS_CORTOS, formatoCorto, formatoLargo } from '../lib/fechas';
+import { diasDeSemana, DIAS_CORTOS, formatoCorto, formatoLargo, sumarDias } from '../lib/fechas';
 import { disponibilidad, textoLimite } from '../lib/recompensas';
-import { ETIQUETA_FOCO, focoComida } from '../lib/comidas';
+import { ETIQUETA_FOCO, focoComida, modoDesayuno } from '../lib/comidas';
 import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, franjaRutinaActual, tareasDeHoy } from '../lib/dia';
 import { construirParalelo } from '../lib/tareasParalelo';
 import { api } from '../api';
@@ -19,7 +19,7 @@ interface Props {
   onSeleccionar: (id: string) => void;
   onMarcar: (tarea: Tarea) => void;
   onReiniciar: () => void;
-  onDesayuno: (miembroId: string, opcionId: string) => void;
+  onDesayuno: (miembroId: string, opcionId: string, fecha?: string) => void;
   onCanjear: (recompensaId: string, miembro: Miembro) => void;
   onSemana: (lunes: string | null) => void;
   onNavegar: (destino: DestinoNav) => void;
@@ -47,6 +47,13 @@ export default function Resumen(props: Props) {
 
   const conDesayuno = estado.miembros.filter((m) => m.desayuno);
   const desayunoPorDefecto = estado.opciones_desayuno.find((o) => o.por_defecto)?.id ?? estado.opciones_desayuno[0]?.id;
+  // Tarde-noche (15:00–23:59): se elige el desayuno de mañana. Resto del día: resumen del de hoy, ampliable con «Cambiar».
+  const modoDes = modoDesayuno(hora);
+  const [editarDesayuno, setEditarDesayuno] = useState(false);
+  const fechaManana = estado.manana ?? sumarDias(estado.hoy, 1);
+  const selectorDesayunoAbierto = modoDes === 'manana' || editarDesayuno;
+  const desayunosMostrados = modoDes === 'manana' ? (estado.desayunos_manana ?? {}) : estado.desayunos;
+  const fechaDesayuno = modoDes === 'manana' ? fechaManana : estado.hoy;
 
   const [diaCena, setDiaCena] = useState<string | null>(null);
   const [verSemana, setVerSemana] = useState(false);
@@ -139,29 +146,34 @@ export default function Resumen(props: Props) {
             )}
           </section>
 
-          <section className={`panel breakfast-panel fp-rail-bloque` + (foco === 'desayuno' ? '' : ' breakfast-compact')} aria-labelledby="breakfast-title" hidden={!disposicion.visibles.desayuno}>
+          <section className={`panel breakfast-panel fp-rail-bloque` + (selectorDesayunoAbierto ? '' : ' breakfast-compact')} aria-labelledby="breakfast-title" hidden={!disposicion.visibles.desayuno}>
             <div className="section-heading compact-heading">
-              <h2 id="breakfast-title">🍽️ {foco === 'desayuno' ? 'Desayuno de hoy' : 'Desayuno'}</h2>
+              <h2 id="breakfast-title">🍽️ {modoDes === 'manana' ? 'Desayuno de mañana' : 'Desayuno de hoy'}</h2>
+              {modoDes === 'hoy' && conDesayuno.length > 0 && (
+                <button type="button" className="breakfast-cambiar" onClick={() => setEditarDesayuno((v) => !v)} aria-expanded={editarDesayuno}>
+                  {editarDesayuno ? 'Cerrar' : 'Cambiar'}
+                </button>
+              )}
             </div>
             {conDesayuno.length === 0 && <p className="empty-note">Nadie elige desayuno. Se activa en Config → Familia.</p>}
-            {foco !== 'desayuno' && conDesayuno.length > 0 && (
+            {!selectorDesayunoAbierto && conDesayuno.length > 0 && (
               <ul className="breakfast-compact-list">
                 {conDesayuno.map((m) => {
-                  const elegido = estado.desayunos[m.id] ?? desayunoPorDefecto;
+                  const elegido = desayunosMostrados[m.id] ?? desayunoPorDefecto;
                   const o = estado.opciones_desayuno.find((x) => x.id === elegido);
                   return <li key={m.id}><span aria-hidden="true">{m.avatar}</span> {m.nombre}: <strong>{o ? `${o.icono} ${o.etiqueta}` : 'sin elegir'}</strong></li>;
                 })}
               </ul>
             )}
-            {(foco === 'desayuno' ? conDesayuno : []).map((m) => {
-              const elegido = estado.desayunos[m.id] ?? desayunoPorDefecto;
+            {(selectorDesayunoAbierto ? conDesayuno : []).map((m) => {
+              const elegido = desayunosMostrados[m.id] ?? desayunoPorDefecto;
               return (
-                <div className="child-breakfast" key={m.id} role="group" aria-label={`Desayuno de ${m.nombre}`}>
+                <div className="child-breakfast" key={m.id} role="group" aria-label={`${modoDes === 'manana' ? 'Desayuno de mañana' : 'Desayuno de hoy'} de ${m.nombre}`}>
                   <h3 className="child-breakfast-title"><span aria-hidden="true">{m.avatar}</span><span>{m.nombre}</span></h3>
                   <div className="breakfast-options">
                     {estado.opciones_desayuno.map((o) => (
                       <button key={o.id} type="button" className={`breakfast-option ${elegido === o.id ? 'chosen' : ''}`}
-                        onClick={() => props.onDesayuno(m.id, o.id)} aria-pressed={elegido === o.id}>
+                        onClick={() => props.onDesayuno(m.id, o.id, fechaDesayuno)} aria-pressed={elegido === o.id}>
                         <span aria-hidden="true">{o.icono}</span><strong>{o.etiqueta}</strong>
                         {elegido === o.id && <span className="chosen-check" aria-hidden="true">✓ Elegido</span>}
                       </button>
