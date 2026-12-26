@@ -1,0 +1,1563 @@
+{
+  "version": 1,
+  "descripcion": "Catálogo inicial editable de platos familiares españoles (Murcia/mediterráneo) con ingredientes normalizados para Family Hub.",
+  "platos": [
+    {
+      "etiqueta": "Fruta variada",
+      "icono": "🍎",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Almuerzo clásico para el cole: alternar plátano, manzana o mandarina según temporada.",
+      "ingredientes": [
+        {
+          "nombre": "Plátano",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Manzana",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Mandarina",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Bocadillo de pavo y queso",
+      "icono": "🥖",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Pan de barra o pulguita con pechuga de pavo natural y queso tierno.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de bocadillo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Pechuga de pavo",
+          "cantidad": "80",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Queso en lonchas",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Bocadillo de jamón serrano y tomate",
+      "icono": "🥖",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Con tomate rallado y un chorrito de aceite de oliva virgen extra.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de bocadillo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Jamón serrano",
+          "cantidad": "60",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "1",
+          "unidad": "cucharada",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Bocadillo de atún y maíz",
+      "icono": "🥖",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Atún bien escurrido mezclado con un poco de maíz dulce.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de bocadillo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Atún al natural",
+          "cantidad": "2",
+          "unidad": "latas",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Maíz dulce",
+          "cantidad": "1",
+          "unidad": "lata",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Bocadillo de tortilla francesa",
+      "icono": "🍳",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "lacteos_huevos",
+      "notas": "Rápido de hacer por la mañana y aguanta muy bien hasta el recreo.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de bocadillo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "1",
+          "unidad": "cucharada",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Manzana y frutos secos",
+      "icono": "🥜",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Nueces o almendras al natural sin sal junto con manzana en gajos.",
+      "ingredientes": [
+        {
+          "nombre": "Manzana",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Frutos secos naturales",
+          "cantidad": "60",
+          "unidad": "g",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Yogur bebible con avena y plátano",
+      "icono": "🥛",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "lacteos_huevos",
+      "notas": "Ideal para días de educación física.",
+      "ingredientes": [
+        {
+          "nombre": "Yogur bebible",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Copos de avena",
+          "cantidad": "40",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Plátano",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Sándwich de queso fresco y pavo",
+      "icono": "🥪",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "En pan de molde integral o blanco, cortado en triángulos.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de molde",
+          "cantidad": "4",
+          "unidad": "rebanadas",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Queso fresco",
+          "cantidad": "100",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Pechuga de pavo",
+          "cantidad": "80",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Mandarinas y tortitas de arroz",
+      "icono": "🍊",
+      "tipos": [
+        "almuerzo"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Opción ligera de media mañana que no mancha la mochila.",
+      "ingredientes": [
+        {
+          "nombre": "Mandarina",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tortitas de arroz",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Lentejas caseras con verduras",
+      "icono": "🍲",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": false,
+      "categoria": "despensa",
+      "notas": "De cuchara con zanahoria, patata, pimiento y tomate; se puede dejar hecha la víspera.",
+      "ingredientes": [
+        {
+          "nombre": "Lentejas",
+          "cantidad": "350",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Zanahoria",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Pimiento verde",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Macarrones a la boloñesa",
+      "icono": "🍝",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": true,
+      "categoria": "despensa",
+      "notas": "Favorito de los niños; con carne picada magra y tomate triturado casero.",
+      "ingredientes": [
+        {
+          "nombre": "Macarrones",
+          "cantidad": "350",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Carne picada mixta",
+          "cantidad": "400",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "400",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Zanahoria",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Queso rallado",
+          "cantidad": "80",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Arroz con pollo y verduras",
+      "icono": "🥘",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": false,
+      "categoria": "despensa",
+      "notas": "Arroz meloso o seco estilo murciano para el fin de semana.",
+      "ingredientes": [
+        {
+          "nombre": "Arroz",
+          "cantidad": "350",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Pollo troceado",
+          "cantidad": "600",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Pimiento rojo",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Judías verdes",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Caldo de pollo",
+          "cantidad": "1",
+          "unidad": "l",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Ajo",
+          "cantidad": "2",
+          "unidad": "dientes",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Arroz al horno murciano",
+      "icono": "🥘",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": false,
+      "categoria": "despensa",
+      "notas": "Con garbanzos cocidos, patata en rodajas, tomate y costilla.",
+      "ingredientes": [
+        {
+          "nombre": "Arroz",
+          "cantidad": "350",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Costilla de cerdo",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Garbanzos cocidos",
+          "cantidad": "1",
+          "unidad": "bote",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Ajo",
+          "cantidad": "1",
+          "unidad": "cabeza",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Pechuga de pollo a la plancha con patatas",
+      "icono": "🍗",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "Con patatas al horno o freidora de aire y ensalada verde.",
+      "ingredientes": [
+        {
+          "nombre": "Pechuga de pollo",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Lechuga",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Salmón al horno con verduras",
+      "icono": "🐟",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "Lomos de salmón en bandeja con calabacín, brócoli y limón en 20 minutos.",
+      "ingredientes": [
+        {
+          "nombre": "Salmón en lomos",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Calabacín",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Brócoli",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Limón",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Ensalada campera de patata y atún",
+      "icono": "🥗",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Ideal para días templados en Murcia; se puede dejar fría en la nevera.",
+      "ingredientes": [
+        {
+          "nombre": "Patata",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Atún al natural",
+          "cantidad": "3",
+          "unidad": "latas",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Pimiento verde",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceitunas",
+          "cantidad": "1",
+          "unidad": "lata",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Crema de calabacín con picatostes",
+      "icono": "🥣",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Suave con quesito o queso fresco para que les encante a los niños.",
+      "ingredientes": [
+        {
+          "nombre": "Calabacín",
+          "cantidad": "3",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Queso fresco",
+          "cantidad": "100",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Pan de barra",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "panaderia"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Fajitas de pollo y pimientos",
+      "icono": "🌮",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "Cada uno se monta su fajita en la mesa.",
+      "ingredientes": [
+        {
+          "nombre": "Tortillas de trigo",
+          "cantidad": "8",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Pechuga de pollo",
+          "cantidad": "450",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Pimiento rojo",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Pimiento verde",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Queso rallado",
+          "cantidad": "100",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Merluza a la plancha con ensalada",
+      "icono": "🐟",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "Filetes sin espinas con ajo y perejil; se puede usar merluza congelada.",
+      "ingredientes": [
+        {
+          "nombre": "Filetes de merluza",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "congelados"
+        },
+        {
+          "nombre": "Lechuga",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Limón",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Ajo",
+          "cantidad": "2",
+          "unidad": "dientes",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Garbanzos con espinacas y huevo",
+      "icono": "🍲",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": true,
+      "categoria": "despensa",
+      "notas": "Con garbanzos de bote cocidos sale en 20 minutos.",
+      "ingredientes": [
+        {
+          "nombre": "Garbanzos cocidos",
+          "cantidad": "2",
+          "unidad": "botes",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Espinacas frescas",
+          "cantidad": "250",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Ajo",
+          "cantidad": "2",
+          "unidad": "dientes",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Albóndigas caseras con tomate y arroz",
+      "icono": "🧆",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": false,
+      "categoria": "carne_pescado",
+      "notas": "Ideal para hacer el doble y congelar una tanda para otro día.",
+      "ingredientes": [
+        {
+          "nombre": "Carne picada mixta",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Pan rallado",
+          "cantidad": "60",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Arroz",
+          "cantidad": "250",
+          "unidad": "g",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Espaguetis con tomate y atún",
+      "icono": "🍝",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": true,
+      "categoria": "despensa",
+      "notas": "Recurso rápido de despensa para días de turno largo.",
+      "ingredientes": [
+        {
+          "nombre": "Espaguetis",
+          "cantidad": "350",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "400",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Atún al natural",
+          "cantidad": "3",
+          "unidad": "latas",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Queso rallado",
+          "cantidad": "80",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Pollo asado con patatas y cebolla",
+      "icono": "🍗",
+      "tipos": [
+        "comida"
+      ],
+      "rapido": false,
+      "categoria": "carne_pescado",
+      "notas": "Contramuslos al horno con limón, romero y cama de patatas.",
+      "ingredientes": [
+        {
+          "nombre": "Contramuslos de pollo",
+          "cantidad": "800",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Limón",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "3",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Pisto murciano con huevo a la plancha",
+      "icono": "🍳",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": false,
+      "categoria": "frutas_verduras",
+      "notas": "Verdura de la huerta pochada despacio con huevo a la plancha o cocido.",
+      "ingredientes": [
+        {
+          "nombre": "Calabacín",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Berenjena",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Pimiento rojo",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "400",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Filetes de lomo a la plancha con ensalada",
+      "icono": "🥩",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "Lomo fresco de cerdo vuelta y vuelta con ensalada completa.",
+      "ingredientes": [
+        {
+          "nombre": "Lomo de cerdo en filetes",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Lechuga",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Zanahoria",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Judías verdes con patata y jamón",
+      "icono": "🫛",
+      "tipos": [
+        "comida",
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Rehogadas con ajo y taquitos de jamón serrano.",
+      "ingredientes": [
+        {
+          "nombre": "Judías verdes",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "3",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Jamón serrano",
+          "cantidad": "100",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Ajo",
+          "cantidad": "2",
+          "unidad": "dientes",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Tortilla francesa con pan con tomate",
+      "icono": "🍳",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "lacteos_huevos",
+      "notas": "Cena exprés de 10 minutos; se puede rellenar con pavo o queso.",
+      "ingredientes": [
+        {
+          "nombre": "Huevo",
+          "cantidad": "6",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Pan de barra",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Tortilla de patatas casera",
+      "icono": "🥔",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": false,
+      "categoria": "lacteos_huevos",
+      "notas": "Con ensalada de tomate; si sobra vale para el almuerzo del día siguiente.",
+      "ingredientes": [
+        {
+          "nombre": "Patata",
+          "cantidad": "5",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "6",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "100",
+          "unidad": "ml",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Tostadas de aguacate, tomate y jamón",
+      "icono": "🥑",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Cena sin encender fogones, nutritiva y muy rápida.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de barra",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Aguacate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Jamón serrano",
+          "cantidad": "100",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Pizza casera de viernes",
+      "icono": "🍕",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Base fresca con tomate natural, mozzarella y toppings elegidos por los niños.",
+      "ingredientes": [
+        {
+          "nombre": "Masa de pizza fresca",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Tomate triturado",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Mozzarella rallada",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Pechuga de pavo",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Champiñones",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Huevos rotos ligeros al horno",
+      "icono": "🍳",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "lacteos_huevos",
+      "notas": "Patatas asadas al horno o freidora de aire con huevo a la plancha y jamón.",
+      "ingredientes": [
+        {
+          "nombre": "Patata",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Jamón serrano",
+          "cantidad": "100",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Revuelto de champiñones y gambas",
+      "icono": "🍄",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "lacteos_huevos",
+      "notas": "Con gambas peladas congeladas y ajo tierno.",
+      "ingredientes": [
+        {
+          "nombre": "Huevo",
+          "cantidad": "6",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Champiñones",
+          "cantidad": "250",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Gambas peladas",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "congelados"
+        },
+        {
+          "nombre": "Ajo",
+          "cantidad": "2",
+          "unidad": "dientes",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Hamburguesas caseras de pollo",
+      "icono": "🍔",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "De carnicería o hechas en casa, con lechuga, tomate y pan tierno.",
+      "ingredientes": [
+        {
+          "nombre": "Hamburguesas de pollo",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Pan de hamburguesa",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Lechuga",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Queso en lonchas",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Sopa de fideos con pollo",
+      "icono": "🥣",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "despensa",
+      "notas": "Reconfortante para noches frescas, con pollo desmenuzado y huevo duro.",
+      "ingredientes": [
+        {
+          "nombre": "Caldo de pollo",
+          "cantidad": "1",
+          "unidad": "l",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Fideos finos",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Pechuga de pollo",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Quesadillas de pavo y queso",
+      "icono": "🫓",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Doradas a la sartén en 5 minutos; acompañar con tomatitos cherry.",
+      "ingredientes": [
+        {
+          "nombre": "Tortillas de trigo",
+          "cantidad": "6",
+          "unidad": "uds",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Pechuga de pavo",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Queso rallado",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Tomate cherry",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Sándwich mixto a la plancha",
+      "icono": "🥪",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Clásico rápido con pavo o jamón cocido y queso fundido.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de molde",
+          "cantidad": "8",
+          "unidad": "rebanadas",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Pechuga de pavo",
+          "cantidad": "150",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Queso en lonchas",
+          "cantidad": "4",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Dorada a la plancha con limón",
+      "icono": "🐟",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "carne_pescado",
+      "notas": "En filetes limpios a la plancha, lista en 10 minutos.",
+      "ingredientes": [
+        {
+          "nombre": "Dorada en filetes",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "carne_pescado"
+        },
+        {
+          "nombre": "Limón",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Lechuga",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "2",
+          "unidad": "cucharadas",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Ensalada completa de queso fresco y nueces",
+      "icono": "🥗",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Con tomate, maíz, queso fresco y huevo duro.",
+      "ingredientes": [
+        {
+          "nombre": "Lechuga",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Tomate cherry",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Queso fresco",
+          "cantidad": "200",
+          "unidad": "g",
+          "categoria": "lacteos_huevos"
+        },
+        {
+          "nombre": "Frutos secos naturales",
+          "cantidad": "50",
+          "unidad": "g",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Maíz dulce",
+          "cantidad": "1",
+          "unidad": "lata",
+          "categoria": "despensa"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Crema de calabaza y zanahoria",
+      "icono": "🥣",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "frutas_verduras",
+      "notas": "Dulzona y muy fácil de comer para niños; servir con huevo duro picado.",
+      "ingredientes": [
+        {
+          "nombre": "Calabaza",
+          "cantidad": "500",
+          "unidad": "g",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Zanahoria",
+          "cantidad": "3",
+          "unidad": "uds",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Patata",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Cebolla",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "frutas_verduras"
+        },
+        {
+          "nombre": "Huevo",
+          "cantidad": "2",
+          "unidad": "uds",
+          "categoria": "lacteos_huevos"
+        }
+      ]
+    },
+    {
+      "etiqueta": "Tostas de atún y pimiento asado",
+      "icono": "🥖",
+      "tipos": [
+        "cena"
+      ],
+      "rapido": true,
+      "categoria": "panaderia",
+      "notas": "Pan tostado con pimientos asados en tiras, atún y un hilo de aceite.",
+      "ingredientes": [
+        {
+          "nombre": "Pan de barra",
+          "cantidad": "1",
+          "unidad": "ud",
+          "categoria": "panaderia"
+        },
+        {
+          "nombre": "Atún al natural",
+          "cantidad": "2",
+          "unidad": "latas",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Pimiento asado",
+          "cantidad": "1",
+          "unidad": "bote",
+          "categoria": "despensa"
+        },
+        {
+          "nombre": "Aceite de oliva",
+          "cantidad": "1",
+          "unidad": "cucharada",
+          "categoria": "despensa"
+        }
+      ]
+    }
+  ]
+}

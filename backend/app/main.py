@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import agenda_ics, auth, config, copias, estado, ia_menu, menu, reglas, reloj, turnos
+from . import agenda_ics, auth, config, copias, estado, ia_menu, menu, reglas, reloj, seed_platos, turnos
 from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
@@ -437,6 +437,13 @@ def borrar_plato(plato_id: str, conn: sqlite3.Connection = Depends(requiere_adul
     with transaccion(conn):
         menu.borrar_plato(conn, plato_id)
     return _ok()
+
+@app.post("/api/platos/importar-catalogo-base")
+def importar_catalogo_base_platos(conn: sqlite3.Connection = Depends(requiere_adulto)):
+    """Importa de forma idempotente el catálogo inicial de platos españoles sin sobrescribir los existentes."""
+    with transaccion(conn):
+        res = seed_platos.importar_catalogo_base(conn)
+    return _ok(insertados=res["insertados"], omitidos=res["omitidos"], total=res["total"])
 
 
 # --------------------------------------------------------------------------- lista de la compra
