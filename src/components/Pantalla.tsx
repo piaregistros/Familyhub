@@ -4,6 +4,7 @@ import { focoComida } from '../lib/comidas';
 import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, franjaRutinaActual } from '../lib/dia';
 import { construirParalelo } from '../lib/tareasParalelo';
 import TareasParalelo from './TareasParalelo';
+import HappyRush from './HappyRush';
 import { formatoCorto, formatoLargo } from '../lib/fechas';
 import { describirComida, textoComensales } from '../lib/menu';
 import type { ComidaDia, Momento, Pantalla as Datos } from '../types/family';
@@ -20,10 +21,12 @@ export default function Pantalla() {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [sinConexion, setSinConexion] = useState(false);
   const [reloj, setReloj] = useState(() => new Date());
+  const [recibidoEn, setRecibidoEn] = useState(() => Date.now());
 
   const cargar = useCallback(async () => {
     try {
       setDatos(await api.pantalla());
+      setRecibidoEn(Date.now());
       setSinConexion(false);
     } catch {
       setSinConexion(true);
@@ -114,7 +117,8 @@ export default function Pantalla() {
 
       <div className={`pantalla-cuerpo ${hayAgenda ? 'con-agenda' : 'sin-agenda'}`}>
         <section className="pantalla-bloque pantalla-rutinas" aria-label="Rutinas de hoy">
-          <TareasParalelo paralelo={paralelo} soloLectura franjaActual={franjaActual} variante="pantalla" />
+          <TareasParalelo paralelo={paralelo} soloLectura franjaActual={franjaActual} variante="pantalla" estrellas={datos.estrellas} />
+          {datos.happy_rush && <HappyRush rush={datos.happy_rush} recibidoEn={recibidoEn} variante="pantalla" />}
         </section>
 
         <section className={`pantalla-bloque pantalla-comidas foco-${foco}`} aria-label="Comidas de hoy">

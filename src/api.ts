@@ -1,5 +1,5 @@
 // Cliente de la API. Todas las escrituras llevan la cabecera X-Familyhub (protección CSRF del backend).
-import type { Canje, Disposicion, Estado, ModoDia, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato, PropuestaMenu } from './types/family';
+import type { Canje, Disposicion, Estado, ModoDia, ListaCompra, MenuSemana, HappyRush, MetaEstrellas, Momento, Movimiento, Opcion, Pantalla, Plato, PropuestaMenu } from './types/family';
 import type { AlertasBrain } from './lib/alertasBrain';
 
 export class ApiError extends Error {
@@ -113,5 +113,14 @@ export const api = {
   modoDia: (modo: ModoDia) => peticion<Ok & { modo_dia: ModoDia; tipo_dia_hoy: string }>('PUT', '/api/modo-dia', { modo_dia: modo }),
 
   pantalla: () => peticion<Pantalla>('GET', '/api/pantalla'),
+  editarMetaEstrellas: (miembroId: string, datos: { plan?: string; meta?: number }) =>
+    peticion<Ok & { meta: MetaEstrellas }>('PUT', `/api/estrellas/${encodeURIComponent(miembroId)}`, datos),
+  canjearMetaEstrellas: (miembroId: string) =>
+    peticion<Ok & { canje_id: number; saldo: number }>('POST', `/api/estrellas/${encodeURIComponent(miembroId)}/canjear`),
+  editarTareasRush: (tareas: Record<string, string>) =>
+    peticion<Ok>('PUT', '/api/happy-rush/tareas', { tareas }),
+  empezarRush: () => peticion<Ok & { happy_rush: HappyRush }>('POST', '/api/happy-rush/empezar'),
+  completarRush: () => peticion<Ok & { happy_rush: HappyRush }>('POST', '/api/happy-rush/completar'),
+  reiniciarRush: () => peticion<Ok & { happy_rush: HappyRush }>('POST', '/api/happy-rush/reiniciar'),
   alertasBrain: () => peticion<AlertasBrain>('GET', '/api/brain/alertas?dias=30&tipo=todos'),
 };

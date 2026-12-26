@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { MiembroColumna, Paralelo, TareaAlineable } from '../lib/tareasParalelo';
+import type { MetaEstrellas } from '../types/family';
+import { metaDe, textoMeta, textoPastilla, tonoNino } from '../lib/familystars';
 
 const ETIQUETA_FRANJA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' } as const;
 
@@ -11,13 +13,18 @@ interface Props<T extends TareaAlineable> {
   /** Franja en curso, para resaltarla (opcional). */
   franjaActual?: string;
   variante: 'resumen' | 'pantalla';
+  /** FamilyStars: meta de estrellas de cada niño (separadas). */
+  estrellas?: MetaEstrellas[];
+  /** Acciones de adulto por niño (solo resumen): editar meta/plan y canjear. */
+  onEditarMeta?: (meta: MetaEstrellas) => void;
+  onCanjearMeta?: (meta: MetaEstrellas) => void;
 }
 
 /**
  * Rejilla con filas compartidas: cada fila es una tarea comparable y cada columna un niño,
  * así las tareas comparables quedan exactamente a la misma altura. Las completadas se quedan en su sitio.
  */
-export default function TareasParalelo<T extends TareaAlineable & { puntos: number }>({ paralelo, soloLectura, onMarcar, franjaActual, variante }: Props<T>) {
+export default function TareasParalelo<T extends TareaAlineable & { puntos: number }>({ paralelo, soloLectura, onMarcar, franjaActual, variante, estrellas, onEditarMeta, onCanjearMeta }: Props<T>) {
   const { columnas, filas } = paralelo;
   const n = Math.max(1, columnas.length);
   const pref = variante === 'pantalla' ? 'pp' : 'fp';
@@ -33,11 +40,11 @@ export default function TareasParalelo<T extends TareaAlineable & { puntos: numb
   const cabeceras = columnas.map((c, i) => {
     const pct = c.total ? Math.round((c.hechas / c.total) * 100) : 0;
     return (
-      <div className={`${pref}-col-cabecera`} key={`cab-${c.miembro.id}`} role="columnheader" data-columna={c.miembro.id}
+      <div className={`${pref}-col-cabecera tono-${tonoNino(c.miembro.nombre, i)}`} key={`cab-${c.miembro.id}`} role="columnheader" data-columna={c.miembro.id}
         style={{ gridColumn: i + 1, gridRow: 1 }}>
         <div className={`${pref}-nombre`}>
           <h3><span aria-hidden="true">{c.miembro.avatar}</span> {c.miembro.nombre}</h3>
-          <span className={`${pref}-puntos`}>⭐ {c.miembro.puntos}</span>
+          <span className={`${pref}-puntos estrellas-total`} aria-label={`${c.miembro.puntos} estrellas de ${c.miembro.nombre}`}>★ {c.miembro.puntos}</span>
         </div>
         <div className={`${pref}-progreso-fila`}>
           <div className={`${pref}-progreso`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Progreso de ${c.miembro.nombre}`}>
@@ -65,6 +72,7 @@ export default function TareasParalelo<T extends TareaAlineable & { puntos: numb
       const col = columnas[ci];
       const clases = [
         `${pref}-celda`,
+        `tono-${tonoNino(col.miembro.nombre, ci)}`,
         t ? '' : 'hueco',
         t?.hecha ? 'hecha' : '',
         t && franjaActual && t.franja === franjaActual ? 'ahora' : '',
@@ -84,7 +92,7 @@ export default function TareasParalelo<T extends TareaAlineable & { puntos: numb
               )}
               <span className={`${pref}-texto`}>
                 <strong>{t.titulo}</strong>
-                <small>+{t.puntos} pts</small>
+                <span className={`${pref}-pastilla pastilla-estrellas`} aria-label={`${t.puntos} estrellas`}>{textoPastilla(t.puntos)}</span>
               </span>
             </div>
           ) : (
@@ -103,6 +111,36 @@ export default function TareasParalelo<T extends TareaAlineable & { puntos: numb
         <p className={`${pref}-vacio ${variante === 'pantalla' ? 'pantalla-vacio' : 'empty-note'}`} style={{ gridColumn: `1 / span ${n}`, gridRow: 2 }}>Sin rutinas hoy</p>
       )}
       {elementos}
+      {estrellas && estrellas.length > 0 && columnas.map((c, i) => {
+        const meta = metaDe(estrellas, c.miembro.id);
+        if (!meta) return null;
+        return (
+          <div className={`${pref}-meta tono-${tonoNino(c.miembro.nombre, i)}`} key={`meta-${c.miembro.id}`} role="cell"
+            data-meta={c.miembro.id} style={{ gridColumn: i + 1, gridRow: filaGrid }}>
+            <div className={`${pref}-meta-fila`}>
+              <span className={`${pref}-meta-estrellas`}>★ {meta.estrellas} / {meta.meta}</span>
+              <span className={`${pref}-meta-plan`}>{meta.plan}</span>
+            </div>
+            <div className={`${pref}-meta-barra`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={meta.progreso}
+              aria-label={`Progreso de ${c.miembro.nombre} hacia su canjeable`}>
+              <span style={{ width: `${meta.progreso}%` }} />
+            </div>
+            <p className={`${pref}-meta-texto`}>{textoMeta(meta)}</p>
+            {!soloLectura && (onEditarMeta || onCanjearMeta) && (
+              <div className={`${pref}-meta-acciones`}>
+                {onCanjearMeta && (
+                  <button type="button" className={`${pref}-meta-canjear`} disabled={!meta.puede_canjear} onClick={() => onCanjearMeta(meta)}
+                    title="Pide PIN de adulto">🎁 Canjear</button>
+                )}
+                {onEditarMeta && (
+                  <button type="button" className={`${pref}-meta-editar`} onClick={() => onEditarMeta(meta)}
+                    aria-label={`Editar meta de estrellas de ${c.miembro.nombre}`} title="Pide PIN de adulto">✏️ Meta</button>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

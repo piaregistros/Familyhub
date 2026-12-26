@@ -108,6 +108,9 @@ export interface Estado {
   modo_dia: ModoDia;
   tipo_dia_hoy: TipoDiaHoy;
   turno_trabajo: TurnoTrabajo;
+  /** FamilyStars: meta y progreso de cada niño. */
+  estrellas?: MetaEstrellas[];
+  happy_rush?: HappyRush;
 }
 
 export type TipoMovimiento = 'tarea' | 'deshacer' | 'canje' | 'anulacion_canje' | 'ajuste' | 'importacion';
@@ -298,4 +301,45 @@ export interface Pantalla {
   dia_manana: DiaMenu | null;
   semana: { desde: string; dias: DiaMenu[] };
   compra: { pendientes: number; articulos: string[] };
+  estrellas?: MetaEstrellas[];
+  happy_rush?: HappyRush;
+}
+
+// ---------------------------------------------------------------- FamilyStars (Fase 0)
+
+/** Meta de estrellas canjeable de un niño (estrellas separadas: cada niño su saldo y su meta). */
+export interface MetaEstrellas {
+  miembro_id: string;
+  nombre: string;
+  estrellas: number;
+  recompensa_id: string;
+  plan: string;
+  meta: number;
+  faltan: number;
+  puede_canjear: boolean;
+  progreso: number;
+}
+
+export interface PersonaRush {
+  clave: string;
+  nombre: string;
+  tarea: string;
+  miembro_id: string | null;
+  rol: Rol;
+}
+
+export type EstadoRush = 'inactivo' | 'en_curso' | 'completado' | 'expirado';
+
+export interface HappyRush {
+  duracion_s: number;
+  fecha: string;
+  bloque: 'comida' | 'cena';
+  premiado_bloque: boolean;
+  personas: PersonaRush[];
+  estado: EstadoRush;
+  restante_s: number;
+  sesion_bloque: 'comida' | 'cena' | null;
+  premiado: boolean;
+  a_tiempo?: boolean;
+  premiados?: string[];
 }

@@ -114,6 +114,10 @@ def crear_miembro(conn: sqlite3.Connection, datos: dict) -> str:
             reloj.ahora_utc_iso(),
         ),
     )
+    if nino:
+        from .familystars import asegurar_iniciales
+
+        asegurar_iniciales(conn)  # el niño nuevo estrena su meta de estrellas de ejemplo
     subir_revision(conn)
     return id_
 

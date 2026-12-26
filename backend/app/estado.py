@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, timedelta
 
-from . import agenda_ics, auth, config, reglas, reloj, turnos
+from . import agenda_ics, auth, config, familystars, reglas, reloj, turnos
 from .db import revision
 
 
@@ -92,6 +92,8 @@ def estado(conn: sqlite3.Connection, semana: date | None = None, adulto: bool = 
         "modo_dia": reglas.modo_dia(conn),
         "tipo_dia_hoy": reglas.tipo_dia_hoy(conn, hoy),
         "turno_trabajo": turnos.turno_trabajo(),
+        "estrellas": familystars.metas(conn),
+        "happy_rush": familystars.estado_rush(conn),
     }
 
 

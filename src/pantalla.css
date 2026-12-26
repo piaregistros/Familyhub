@@ -141,3 +141,36 @@ html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
 @media (orientation: portrait), (max-width: 900px) {
   .pantalla-cuerpo.sin-agenda, .pantalla-cuerpo.con-agenda { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: 'rutinas' 'comidas' 'agenda' 'compra'; }
 }
+
+/* ===================== FamilyStars (Fase 0) en /pantalla: sin scroll ===================== */
+.pantalla-rutinas { display: flex; flex-direction: column; gap: 0.8vh; }
+.tono-laura { --nino: #e58aa5; --nino-suave: #fbe3ea; --nino-texto: #6e2440; }
+.tono-alvaro { --nino: #12a37c; --nino-suave: #d3f4e6; --nino-texto: #06493a; }
+.pp-col-cabecera[class*="tono-"] { background: var(--nino-suave); }
+.pp-col-cabecera[class*="tono-"] .pp-nombre h3 { color: var(--nino-texto); }
+.pp-col-cabecera .estrellas-total { background: #ffd94d; color: #3d2c00; border-radius: 999px; padding: 0.2vh 1vw; }
+.pp-col-cabecera[class*="tono-"] .fp-progreso, .pp-col-cabecera[class*="tono-"] .pp-progreso { background: #ffffffb3; }
+.pp-col-cabecera[class*="tono-"] .pp-progreso span { background: var(--nino); }
+.pp-col-cabecera[class*="tono-"] .pp-progreso-fila { color: #2c4438; }
+.pp-celda[class*="tono-"] { background: #fff; color: #1d2f27; }
+.pp-celda[class*="tono-"].hecha { background: var(--nino-suave); }
+.pp-celda[class*="tono-"].hueco { background: transparent; }
+.pp-celda[class*="tono-"] .pp-check { flex-basis: 3.6vh; width: 3.6vh; height: 3.6vh; border: 0.35vh solid var(--nino); color: #fff; }
+.pp-celda[class*="tono-"].hecha .pp-check { background: var(--nino); border-color: var(--nino); color: #fff; }
+.pp-celda[class*="tono-"] .pp-texto strong { color: #1d2f27; }
+.pp-celda[class*="tono-"].hecha .pp-texto strong { color: var(--nino-texto); text-decoration: none; }
+.pp-celda[class*="tono-"] .pp-texto { flex: 1; }
+.pp-pastilla { margin-left: auto; flex: none; background: #ffd94d; color: #3d2c00; border-radius: 999px; padding: 0.2vh 0.7vw; font-size: 2vh; font-weight: 900; white-space: nowrap; }
+.pp-meta { display: flex; flex-direction: column; justify-content: center; gap: 0.4vh; padding: 0.6vh 0.8vw; border-radius: 1.4vh; background: var(--nino-suave); color: #1d2f27; min-width: 0; }
+.pp-meta-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6vw; }
+.pp-meta-estrellas { font: 900 2.6vh 'Manrope', sans-serif; color: var(--nino-texto); white-space: nowrap; }
+.pp-meta-plan { font-size: 2vh; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-meta-barra { height: 1.3vh; border-radius: 999px; background: #ffffffb3; overflow: hidden; }
+.pp-meta-barra span { display: block; height: 100%; background: var(--nino); }
+.pp-meta-texto { margin: 0; font-size: 1.8vh; font-weight: 600; color: #2c4438; }
+.pp-rush { flex: none; padding: 0.8vh 1vw; border-radius: 1.6vh; background: linear-gradient(120deg, #0d3b33, #146653); color: #fff; border: 0.15vh solid #3b5648; }
+.pp-rush .rush-etiqueta { font-size: 1.6vh; }
+.pp-rush .rush-titulo { font-size: 2.4vh; margin: 0.2vh 0 0.5vh; }
+.pp-rush .rush-persona { font-size: 1.9vh; padding: 0.2vh 0.7vw; }
+.pp-rush .rush-tiempo { font-size: 4.6vh; }
+.pp-rush .rush-mensaje { font-size: 1.8vh; margin-top: 0.4vh; }
