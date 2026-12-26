@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { focoComida } from '../lib/comidas';
-import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, franjaRutinaActual, priorizarPorFranja } from '../lib/dia';
+import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, franjaRutinaActual } from '../lib/dia';
+import { construirParalelo } from '../lib/tareasParalelo';
+import TareasParalelo from './TareasParalelo';
 import { formatoCorto, formatoLargo } from '../lib/fechas';
 import { describirComida, textoComensales } from '../lib/menu';
 import type { ComidaDia, Momento, Pantalla as Datos } from '../types/family';
@@ -11,7 +13,6 @@ import '../pantalla.css';
 
 const SONDEO_MS = 30_000;
 const RECARGA_MS = 6 * 60 * 60 * 1000;
-const ETIQUETA_FRANJA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' } as const;
 
 /** Vista de pared de solo lectura para el panel táctil del pasillo (/pantalla). No pide PIN ni permite cambiar nada. */
 export default function Pantalla() {
@@ -65,6 +66,10 @@ export default function Pantalla() {
   const eventos = datos.eventos ?? [];
   const hayAgenda = eventos.length > 0;
   const rutinas = datos.rutinas ?? [];
+  const paralelo = construirParalelo(
+    rutinas.map((r, i) => ({ ...r, rutinas: true, orden: i })),
+    rutinas.flatMap((r) => r.tareas.map((t) => ({ ...t, miembro_id: r.id }))),
+  );
   const desayunos = datos.desayunos ?? [];
 
   const comida = (m: Momento, c: ComidaDia | undefined, destacada: boolean) => {
@@ -109,41 +114,7 @@ export default function Pantalla() {
 
       <div className={`pantalla-cuerpo ${hayAgenda ? 'con-agenda' : 'sin-agenda'}`}>
         <section className="pantalla-bloque pantalla-rutinas" aria-label="Rutinas de hoy">
-          <h2>Rutinas de hoy</h2>
-          <div className="pantalla-rutinas-grid">
-            {rutinas.map((r) => {
-              const pct = r.total ? Math.round((r.hechas / r.total) * 100) : 0;
-              const tareas = priorizarPorFranja(r.tareas, franjaActual);
-              return (
-                <article className="pantalla-nino" key={r.id}>
-                  <header>
-                    <h3><span aria-hidden="true">{r.avatar}</span> {r.nombre}</h3>
-                    <span className="pantalla-puntos">⭐ {r.puntos}</span>
-                  </header>
-                  <div className="pantalla-progreso-fila">
-                    <div className="pantalla-progreso" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Progreso de ${r.nombre}`}>
-                      <span style={{ width: `${pct}%` }} />
-                    </div>
-                    <span>{r.hechas}/{r.total}</span>
-                  </div>
-                  {tareas.length === 0
-                    ? <p className="pantalla-vacio">Sin rutinas hoy</p>
-                    : (
-                      <ul>
-                        {tareas.map((t) => (
-                          <li key={t.id} className={`${t.hecha ? 'hecha' : ''} ${t.franja === franjaActual ? 'ahora' : ''}`}>
-                            <span className="pantalla-check" aria-hidden="true">{t.hecha ? '✓' : ''}</span>
-                            <span className="pantalla-tarea">{t.titulo}</span>
-                            <small>{ETIQUETA_FRANJA[t.franja]}</small>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                </article>
-              );
-            })}
-            {rutinas.length === 0 && <p className="pantalla-vacio">No hay rutinas activas.</p>}
-          </div>
+          <TareasParalelo paralelo={paralelo} soloLectura franjaActual={franjaActual} variante="pantalla" />
         </section>
 
         <section className={`pantalla-bloque pantalla-comidas foco-${foco}`} aria-label="Comidas de hoy">
@@ -201,9 +172,9 @@ export default function Pantalla() {
             ? <p className="pantalla-vacio">Nada pendiente</p>
             : <ul>{datos.compra.articulos.slice(0, hayAgenda ? 8 : 12).map((a) => <li key={a}>{a}</li>)}</ul>}
         </section>
+        <TarjetaAlertasBrain datos={alertasBrain} variante="pantalla" />
       </div>
 
-      <TarjetaAlertasBrain datos={alertasBrain} variante="pantalla" />
       {sinConexion && <p className="pantalla-aviso" role="status">Sin conexión · se muestra lo último recibido</p>}
     </main>
   );

@@ -269,6 +269,13 @@ export default function App() {
             onDesayuno={(m, o) => void desayuno(m, o)}
             onCanjear={canjear}
             onSemana={cambiarSemana}
+            onNavegar={(destino) => { if (destino === 'config') void abrirConfig(); else setVista(destino); }}
+            onPinAdulto={() => { if (!estadoRef.current?.adulto) void pedirPin('Escribe el PIN de adulto para activar el modo adulto.'); }}
+            onAjusteManual={() => {
+              void (async () => {
+                if (estadoRef.current?.adulto || (await desbloquearAdulto())) setVista('historial');
+              })();
+            }}
           />
         )}
         {vista === 'menu' && (

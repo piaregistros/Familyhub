@@ -96,7 +96,7 @@ html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
 
 .pantalla-almuerzo-cole { margin: 4px 0 6px; padding: 6px 10px; border-radius: 10px; background: #fff4d6; font-size: clamp(14px, 1.5vw, 20px); }
 
-.pantalla-brain { position: fixed; left: 1.5vw; bottom: 1.2vh; z-index: 2; max-width: 38vw; padding: 1vh 1vw; border-radius: 1.4vh; background: #1c2e26ee; border: 0.15vh solid #3b5648; box-shadow: 0 0.6vh 1.6vh #0006; }
+.pantalla-brain { position: static; max-width: none; min-height: 0; overflow: hidden; padding: 1vh 1vw; border-radius: 1.4vh; background: #1c2e26ee; border: 0.15vh solid #3b5648; box-shadow: 0 0.6vh 1.6vh #0006; }
 .pantalla-brain h2 { margin: 0 0 0.6vh; font-size: 2vh; }
 .pantalla-brain ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45vh; }
 .pantalla-brain li { display: grid; grid-template-columns: auto 1fr; gap: 0.2vh 0.6vw; align-items: baseline; font-size: 2vh; }
@@ -106,3 +106,38 @@ html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
 .pantalla-brain .brain-urgencia-alta { background: #8a3b2e; color: #fff; }
 .pantalla-brain .brain-urgencia-media { background: #8a6a2b; color: #fff; }
 .pantalla-brain .brain-urgencia-baja { background: #3b5648; color: #eaf6ee; }
+
+/* ---------- /pantalla en paralelo: Laura | Álvaro, sin scroll ---------- */
+.pantalla-cuerpo.sin-agenda, .pantalla-cuerpo.con-agenda {
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+  grid-template-areas: 'rutinas comidas' 'rutinas agenda' 'rutinas compra';
+}
+.pantalla-cuerpo.sin-agenda { grid-template-areas: 'rutinas comidas' 'rutinas compra' 'rutinas compra'; }
+.pantalla-cuerpo .pantalla-brain { grid-column: 2; }
+.pantalla-rutinas { padding: 1.2vh 1vw; }
+.pp-grid { display: grid; gap: 0.5vh 0.8vw; flex: 1; min-height: 0; grid-auto-rows: minmax(0, auto); align-content: stretch; }
+.pp-col-cabecera { display: flex; flex-direction: column; justify-content: center; gap: 0.5vh; padding: 0.6vh 0.8vw; border-radius: 1.4vh; background: #243a30; min-width: 0; }
+.pp-nombre { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6vw; }
+.pp-nombre h3 { font-size: 3.6vh; }
+.pp-puntos { font: 800 2.8vh 'Manrope', sans-serif; color: #f0c674; white-space: nowrap; }
+.pp-progreso-fila { display: flex; align-items: center; gap: 0.6vw; font-size: 2.3vh; font-weight: 700; }
+.pp-progreso { flex: 1; height: 1.3vh; border-radius: 999px; background: #3b5648; overflow: hidden; }
+.pp-progreso span { display: block; height: 100%; background: #5fbf85; }
+.pp-franja { font-size: 1.7vh; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a9c7b4; align-self: end; }
+.pp-franja.ahora { color: #f0c674; }
+.pp-celda { display: flex; align-items: center; min-width: 0; min-height: 0; padding: 0.3vh 0.6vw; border-radius: 1vh; background: #1a2b23; overflow: hidden; }
+.pp-celda.hueco { background: transparent; border: 0.2vh dashed #2c4438; justify-content: center; }
+.pp-celda.ahora { box-shadow: inset 0.4vh 0 0 #f0c674; }
+.pp-hueco { color: #4f6b5b; font-size: 2vh; }
+.pp-tarea { display: flex; align-items: center; gap: 0.6vw; min-width: 0; width: 100%; }
+.pp-check { flex: 0 0 3.2vh; width: 3.2vh; height: 3.2vh; border-radius: 0.8vh; border: 0.3vh solid #7fa08d; display: grid; place-items: center; font-size: 2.4vh; color: #5fbf85; }
+.pp-celda.hecha .pp-check { background: #2f6b48; border-color: #5fbf85; color: #eaf6ee; }
+.pp-texto { display: flex; align-items: baseline; gap: 0.5vw; min-width: 0; }
+.pp-texto strong { font-size: 2.5vh; font-weight: 600; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-texto small { font-size: 1.7vh; color: #a9c7b4; white-space: nowrap; }
+.pp-celda.hecha .pp-texto strong { text-decoration: line-through; color: #9fb3a7; }
+
+@media (orientation: portrait), (max-width: 900px) {
+  .pantalla-cuerpo.sin-agenda, .pantalla-cuerpo.con-agenda { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: 'rutinas' 'comidas' 'agenda' 'compra'; }
+}
