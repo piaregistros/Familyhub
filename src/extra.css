@@ -178,3 +178,93 @@ button:focus:not(:focus-visible) { outline: none; }
 .brain-urgencia-alta { background: #f8d7d2; color: #8a2f24; }
 .brain-urgencia-media { background: #fde8c8; color: #8a5a12; }
 .brain-urgencia-baja { background: #eef1ef; color: #5c6b62; }
+
+/* ---------- Frontpage en paralelo: Laura | Álvaro ---------- */
+.frontpage { width: min(1320px, calc(100% - 40px)); padding-top: 18px; }
+.fp-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 16px; border: 1px solid #e8eee8; border-radius: 15px; background: #fff; }
+.fp-reloj { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.fp-reloj strong { font: 800 30px/1 'Manrope', sans-serif; color: #21362c; letter-spacing: -1px; }
+.fp-reloj span { color: #5f7167; font-size: 14px; font-weight: 600; text-transform: capitalize; }
+.fp-insignias { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fp-insignias .eyebrow { margin: 0; }
+.fp-siguiente { padding: 5px 10px; border-radius: 999px; background: #f3f6f3; color: #3d5246; font-size: 12px; font-weight: 700; }
+.fp-total { padding: 5px 10px; border-radius: 999px; background: #eef7ef; color: #347d52; font-size: 12px; font-weight: 800; }
+
+.fp-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 330px); gap: 16px; align-items: start; }
+.fp-central { min-width: 0; }
+.fp-central-heading { margin-bottom: 10px; }
+.fp-rail { display: grid; gap: 12px; min-width: 0; }
+.fp-rail-bloque { padding: 14px 16px; }
+.fp-rail .section-heading h2 { font-size: 16px; }
+.fp-rail .section-heading h2 small { color: #849087; font-size: 12px; font-weight: 600; }
+.fp-agenda-hoy { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fp-agenda-hoy li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; font-size: 13px; }
+.fp-agenda-hoy small { color: #7b8980; }
+.fp-almuerzo { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: #fff4d6; font-size: 13px; }
+.fp-semana-cenas { margin-top: 8px; font-size: 12px; color: #5f7167; }
+.fp-semana-cenas summary { cursor: pointer; font-weight: 700; }
+.fp-compra-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.fp-compra-lista li::before { content: '• '; color: #3e9665; }
+.fp-brain .brain-alertas { margin: 0; padding: 14px 16px; }
+.fp-brain .brain-alertas h2 { font-size: 15px; }
+
+.fp-grid { display: grid; gap: 6px 12px; align-items: stretch; }
+
+.fp-grid > .fp-col-cabecera { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 13px; background: #f4f8f4; border: 1px solid #e3ece4; }
+.fp-nombre { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fp-nombre h3 { margin: 0; font-size: 20px; color: #21362c; }
+.fp-puntos { font: 800 15px 'Manrope', sans-serif; color: #b07d12; white-space: nowrap; }
+.fp-progreso-fila { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #3d5246; }
+.fp-progreso { flex: 1; height: 10px; border-radius: 999px; background: #d3e0d6; overflow: hidden; }
+.fp-progreso span { display: block; height: 100%; background: #3e9665; }
+.fp-franja { padding: 6px 2px 0; color: #7d9084; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+.fp-franja.ahora { color: #347d52; }
+.fp-celda { display: flex; min-width: 0; padding: 6px 8px; border: 1px solid #e8ede8; border-radius: 12px; background: #fff; }
+.fp-celda.hueco { border-style: dashed; background: #fafbfa; align-items: center; justify-content: center; }
+.fp-celda.ahora { box-shadow: inset 3px 0 0 #f0c674; }
+.fp-celda.hecha { background: #f1f8f2; border-color: #d5e8d9; }
+.fp-hueco { color: #c3cdc6; }
+.fp-tarea { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.fp-check { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 13px; border: 2px solid #b7cdbd; background: #fff; color: #fff; font-size: 24px; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.fp-celda.hecha .fp-check { background: #3e9665; border-color: #3e9665; }
+.fp-texto { display: grid; min-width: 0; }
+.fp-texto strong { font-size: 15px; line-height: 1.2; color: #263b30; overflow-wrap: anywhere; }
+.fp-texto small { color: #849087; font-size: 11px; }
+.fp-celda.hecha .fp-texto strong { text-decoration: line-through; color: #7d9084; }
+
+.fp-inferior { display: grid; gap: 10px; margin-top: 16px; padding: 12px 16px; border: 1px solid #e8eee8; border-radius: 15px; background: #fff; }
+.fp-recompensas-cabecera { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+.fp-elegir { display: flex; gap: 6px; flex-wrap: wrap; }
+.fp-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid #e1e9e2; border-radius: 999px; background: #fff; cursor: pointer; font-size: 13px; font-weight: 600; }
+.fp-chip.selected { border-color: #3e9665; background: #e9f6ec; }
+.fp-chip small { color: #7b8980; font-weight: 600; }
+.fp-reward-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.fp-reward { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #eef2ee; border-radius: 11px; background: #fbfcfa; font-size: 13px; }
+.fp-reward-texto { display: grid; flex: 1; min-width: 0; }
+.fp-reward-texto small { color: #849087; font-size: 11px; }
+.fp-reward .redeem-button { width: auto; margin-top: 0; padding: 6px 9px; font-size: 12px; white-space: nowrap; flex: 0 0 auto; }
+.fp-adultos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #eef2ee; }
+.fp-adultos .nav-link { border: 0; background: transparent; cursor: pointer; }
+
+@media (max-width: 980px) {
+  .fp-cuerpo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .frontpage { width: calc(100% - 16px); padding-top: 10px; }
+  .fp-cabecera { padding: 8px 10px; gap: 6px; margin-bottom: 10px; }
+  .fp-reloj strong { font-size: 24px; }
+  .fp-reloj span { font-size: 12px; }
+  .fp-siguiente, .fp-total { font-size: 11px; padding: 4px 8px; }
+  .fp-central { padding: 10px 8px; }
+  .fp-central-heading h2 { font-size: 16px; }
+  .fp-grid { gap: 5px 6px; }
+  .fp-grid > .fp-col-cabecera { padding: 6px; }
+  .fp-nombre h3 { font-size: 15px; }
+  .fp-puntos { font-size: 12px; }
+  .fp-celda { padding: 4px; }
+  .fp-tarea { gap: 6px; align-items: flex-start; flex-direction: column; }
+  .fp-check { flex-basis: 40px; width: 40px; height: 40px; font-size: 22px; }
+  .fp-texto strong { font-size: 12.5px; }
+  .fp-texto small { font-size: 10px; }
+  .fp-inferior { padding: 10px; }
+}
