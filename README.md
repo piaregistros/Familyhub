@@ -143,3 +143,17 @@ todos los dispositivos verían Google sin conectar nada. No está implementado t
 
 El PIN protege los cambios, pero cualquiera con la URL puede ver el panel. Para limitar quién lo ve, poner
 `familia.cainca.ovh` detrás de Cloudflare Access (ver docs/DESPLIEGUE.md).
+
+## Puente con Brain
+
+Family Hub puede mostrar la tarjeta **Próximos vencimientos y garantías** consultando
+`GET /api/v1/bridge/familyhub/alertas` de Brain a través del backend.
+
+Configura en `/etc/familyhub.env` (el servicio lee `EnvironmentFile`):
+
+- `BRAIN_API_URL`: URL base de Brain, por ejemplo `http://192.168.1.110:8095`.
+- `BRAIN_API_TOKEN`: token de ámbito `familia`. Solo lo usa el servidor; no se envía al navegador.
+- `BRAIN_API_TIMEOUT`: segundos de espera (por defecto `4`).
+
+Si faltan la URL o el token, `GET /api/brain/alertas` responde `configured: false` y la tarjeta no aparece.
+

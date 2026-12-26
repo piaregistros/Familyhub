@@ -5,6 +5,8 @@ import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, franjaRutinaActual, priorizarPorFran
 import { formatoCorto, formatoLargo } from '../lib/fechas';
 import { describirComida, textoComensales } from '../lib/menu';
 import type { ComidaDia, Momento, Pantalla as Datos } from '../types/family';
+import { TarjetaAlertasBrain } from './AlertasBrain';
+import { useAlertasBrain } from '../lib/useAlertasBrain';
 import '../pantalla.css';
 
 const SONDEO_MS = 30_000;
@@ -13,6 +15,7 @@ const ETIQUETA_FRANJA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' } as
 
 /** Vista de pared de solo lectura para el panel táctil del pasillo (/pantalla). No pide PIN ni permite cambiar nada. */
 export default function Pantalla() {
+  const alertasBrain = useAlertasBrain();
   const [datos, setDatos] = useState<Datos | null>(null);
   const [sinConexion, setSinConexion] = useState(false);
   const [reloj, setReloj] = useState(() => new Date());
@@ -200,6 +203,7 @@ export default function Pantalla() {
         </section>
       </div>
 
+      <TarjetaAlertasBrain datos={alertasBrain} variante="pantalla" />
       {sinConexion && <p className="pantalla-aviso" role="status">Sin conexión · se muestra lo último recibido</p>}
     </main>
   );
