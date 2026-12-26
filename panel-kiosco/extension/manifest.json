@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Family Hub — Panel de Pasillo",
+  "version": "1.0.0",
+  "description": "Barra rápida táctil de Home Assistant / Alarmo con pulsación larga, lanzador de apps con PIN y reposo de pantalla en 2 fases para el kiosco del pasillo.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://familia.cainca.ovh/*",
+    "https://*.cainca.ovh/*",
+    "http://homeassistant.local:8123/*",
+    "http://192.168.1.*/*",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Configurar Panel de Pasillo"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://familia.cainca.ovh/*",
+        "https://*.cainca.ovh/*",
+        "http://homeassistant.local:8123/*",
+        "http://192.168.1.*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lib/config.js",
+        "lib/long-press.js",
+        "lib/ha-client.js",
+        "lib/sleep-machine.js",
+        "lib/launcher.js"
+      ],
+      "matches": [
+        "https://familia.cainca.ovh/*",
+        "https://*.cainca.ovh/*",
+        "http://homeassistant.local:8123/*",
+        "http://192.168.1.*/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Wyoming Satellite — Satélite de voz USB para Home Assistant (Salón/Pasillo)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__KIOSK_USER__
+WorkingDirectory=/opt/wyoming-satellite
+EnvironmentFile=-/etc/familyhub-kiosco/voice.env
+ExecStart=/bin/bash -lc '/opt/wyoming-satellite/.venv/bin/python -m wyoming_satellite \
+  --name "${VOICE_SATELLITE_NAME:-Panel Pasillo}" \
+  --uri "tcp://0.0.0.0:${VOICE_PORT:-10700}" \
+  --mic-command "arecord -D ${VOICE_MIC_DEVICE:-plughw:CARD=Device,DEV=0} -r 16000 -c 1 -f S16_LE -t raw" \
+  --snd-command "aplay -D ${VOICE_SND_DEVICE:-plughw:CARD=Device,DEV=0} -r 22050 -c 1 -f S16_LE -t raw" \
+  --mic-auto-gain 5 \
+  --mic-noise-suppression 2'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

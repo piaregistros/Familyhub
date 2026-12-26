@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Configuración — Panel de Pasillo</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --ok: #10b981;
+        --err: #ef4444;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      h1 { margin: 0 0 4px; font-size: 24px; }
+      .sub { margin: 0; color: var(--muted); font-size: 14px; }
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        display: grid;
+        gap: 12px;
+      }
+      h2 { margin: 0 0 4px; font-size: 16px; color: var(--accent); }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      input, select, textarea {
+        background: #0b1220;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      textarea {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        min-height: 120px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+      .check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button {
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #0b1220;
+        color: var(--text);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #082f49;
+        border-color: transparent;
+      }
+      #status {
+        min-height: 22px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .ok { color: var(--ok); }
+      .err { color: var(--err); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Panel de Pasillo — Ajustes locales</h1>
+        <p class="sub">
+          Todos los datos (incluido el token de Home Assistant) se guardan solo en
+          <code>chrome.storage.local</code> de esta Raspberry Pi. Nunca en el código.
+        </p>
+      </header>
+
+      <section>
+        <h2>Home Assistant y Alarmo</h2>
+        <div class="row">
+          <label>
+            URL de Home Assistant
+            <input id="haUrl" type="url" placeholder="http://homeassistant.local:8123" />
+          </label>
+          <label>
+            Entidad de alarma (Alarmo)
+            <input id="alarmEntityId" type="text" placeholder="alarm_control_panel.alarmo" />
+          </label>
+        </div>
+        <label>
+          Token de larga duración de Home Assistant (solo guardado en local)
+          <input id="haToken" type="password" autocomplete="off" placeholder="Pega aquí tu token desde Perfil → Tokens en HA" />
+        </label>
+        <label class="check">
+          <input id="alarmPinRequiredForDisarm" type="checkbox" />
+          Pedir código numérico al desarmar la alarma desde el panel
+        </label>
+      </section>
+
+      <section>
+        <h2>Panel, pulsación larga y PIN anti-toques</h2>
+        <div class="row">
+          <label>
+            URL principal de Family Hub
+            <input id="homeUrl" type="url" />
+          </label>
+          <label>
+            Posición de la barra rápida
+            <select id="sidebarPosition">
+              <option value="bottom">Abajo (centrada)</option>
+              <option value="right">Derecha (vertical)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>
+            Pulsación larga (ms)
+            <input id="longPressMs" type="number" min="600" max="4000" step="100" />
+          </label>
+          <label>
+            PIN del lanzador (4-8 dígitos, vacío = sin PIN)
+            <input id="kioskPin" type="password" inputmode="numeric" autocomplete="off" />
+          </label>
+          <label>
+            Vuelta automática a Family Hub (seg)
+            <input id="autoReturnSec" type="number" min="30" max="1800" step="10" />
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Reposo de pantalla en 2 fases</h2>
+        <div class="row">
+          <label>
+            Fase 1: atenuar tras (seg)
+            <input id="dimAfterSec" type="number" min="15" max="7200" step="15" />
+          </label>
+          <label>
+            Fase 2: standby / apagar tras (seg)
+            <input id="standbyAfterSec" type="number" min="30" max="14400" step="15" />
+          </label>
+          <label>
+            Opacidad de atenuación (0.2 - 0.9)
+            <input id="dimOpacity" type="number" min="0.2" max="0.9" step="0.05" />
+          </label>
+        </div>
+        <div class="row">
+          <label>
+            URL del daemon local de reposo (Pi)
+            <input id="sleepDaemonUrl" type="url" placeholder="http://127.0.0.1:8765" />
+          </label>
+          <label>
+            Token del daemon de reposo (opcional)
+            <input id="sleepDaemonToken" type="password" autocomplete="off" />
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Acciones rápidas y Apps (JSON)</h2>
+        <label>
+          Acciones rápidas (puerta calle, garaje, luces…)
+          <textarea id="quickActions"></textarea>
+        </label>
+        <label>
+          Aplicaciones del lanzador
+          <textarea id="apps"></textarea>
+        </label>
+      </section>
+
+      <div class="actions">
+        <button id="saveBtn" class="primary" type="button">Guardar cambios</button>
+        <button id="testBtn" type="button">Probar conexión con Home Assistant</button>
+        <button id="resetBtn" type="button">Restaurar valores por defecto</button>
+      </div>
+      <div id="status" role="status"></div>
+    </main>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

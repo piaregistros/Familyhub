@@ -1,0 +1,31 @@
+[Unit]
+Description=Family Hub — Chromium en modo kiosco (Panel de Pasillo)
+After=graphical.target network-online.target familyhub-sleep.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__KIOSK_USER__
+Environment=DISPLAY=:0
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=XDG_RUNTIME_DIR=/run/user/__KIOSK_UID__
+ExecStartPre=/bin/mkdir -p /tmp/familyhub-chromium-cache
+ExecStart=/usr/bin/env __CHROMIUM_BIN__ \
+  --kiosk \
+  --noerrdialogs \
+  --disable-infobars \
+  --disable-session-crashed-bubble \
+  --disable-features=TranslateUI \
+  --no-first-run \
+  --autoplay-policy=no-user-gesture-required \
+  --check-for-update-interval=31536000 \
+  --disk-cache-dir=/tmp/familyhub-chromium-cache \
+  --user-data-dir=/home/__KIOSK_USER__/.config/familyhub-kiosk \
+  --load-extension=/opt/familyhub-kiosco/extension \
+  --ozone-platform-hint=auto \
+  "__KIOSK_URL__"
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

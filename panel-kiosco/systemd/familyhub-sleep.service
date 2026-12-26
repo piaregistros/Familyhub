@@ -1,0 +1,17 @@
+[Unit]
+Description=Family Hub — Daemon de reposo de pantalla en 2 fases
+After=graphical.target network-online.target
+
+[Service]
+Type=simple
+User=__KIOSK_USER__
+Environment=DISPLAY=:0
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=XDG_RUNTIME_DIR=/run/user/__KIOSK_UID__
+EnvironmentFile=-/etc/familyhub-kiosco/sleep-daemon.env
+ExecStart=/usr/bin/python3 /opt/familyhub-kiosco/sleep-daemon/sleep_daemon.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical.target
