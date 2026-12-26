@@ -96,6 +96,10 @@ export interface Estado {
   eventos: Evento[];
   opciones_desayuno: Opcion[];
   desayunos: Record<string, string>;
+  /** Día siguiente a hoy (AAAA-MM-DD), para elegir por la tarde el desayuno de mañana. */
+  manana?: string;
+  /** Desayunos ya elegidos para mañana (miembro → opción). */
+  desayunos_manana?: Record<string, string>;
   opciones_cena: Opcion[];
   cenas: Record<string, string>;
   /** Comida del mediodía de cada día de la semana mostrada (fecha → plato). */

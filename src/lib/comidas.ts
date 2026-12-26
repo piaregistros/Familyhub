@@ -17,6 +17,20 @@ export function focoComida(horaCasa: string): FocoComida {
   return 'cena';
 }
 
+export type ModoDesayuno = 'manana' | 'hoy';
+
+/**
+ * Cuándo se elige el desayuno, según la hora de casa («HH:MM»):
+ * - 15:00–23:59 → 'manana': al volver del cole y antes de dormir se elige el desayuno de mañana.
+ * - 00:00–14:59 → 'hoy': se muestra el desayuno de hoy (elegido la tarde anterior), con opción de cambiarlo.
+ */
+export function modoDesayuno(horaCasa: string): ModoDesayuno {
+  const hora = Number(horaCasa.slice(0, 2));
+  const minuto = Number(horaCasa.slice(3, 5)) || 0;
+  const minutos = hora * 60 + minuto;
+  return minutos >= 15 * 60 ? 'manana' : 'hoy';
+}
+
 export const ETIQUETA_FOCO: Record<FocoComida, string> = {
   desayuno: 'Desayuno',
   comida: 'Comida',

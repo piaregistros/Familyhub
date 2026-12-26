@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { focoComida } from './comidas';
+import { focoComida, modoDesayuno } from './comidas';
 
 describe('focoComida', () => {
   it('por la mañana destaca el desayuno', () => {
@@ -20,5 +20,18 @@ describe('focoComida', () => {
   it('de madrugada sigue destacando la cena', () => {
     expect(focoComida('00:10')).toBe('cena');
     expect(focoComida('04:59')).toBe('cena');
+  });
+});
+
+describe('modoDesayuno', () => {
+  it('de madrugada y por la mañana muestra el desayuno de hoy', () => {
+    expect(modoDesayuno('00:00')).toBe('hoy');
+    expect(modoDesayuno('08:15')).toBe('hoy');
+    expect(modoDesayuno('14:59')).toBe('hoy');
+  });
+  it('por la tarde y la noche se elige el desayuno de mañana', () => {
+    expect(modoDesayuno('15:00')).toBe('manana');
+    expect(modoDesayuno('18:30')).toBe('manana');
+    expect(modoDesayuno('23:59')).toBe('manana');
   });
 });
