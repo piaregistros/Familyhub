@@ -284,3 +284,79 @@ button:focus:not(:focus-visible) { outline: none; }
 }
 .breakfast-cambiar:hover { border-color: #2f7d4c; background: #f6faf6; }
 .breakfast-panel .section-heading { margin-bottom: 0.6rem; }
+
+/* ---------- Frontpage compacto: desayuno bajo las rutinas, Laura | Álvaro ---------- */
+.frontpage { padding-top: 10px; padding-bottom: 12px; }
+.frontpage .fp-cabecera { padding: 6px 14px; margin-bottom: 8px; gap: 10px; }
+.frontpage .fp-reloj strong { font-size: 26px; }
+.fp-izquierda { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.fp-cuerpo { gap: 10px; }
+.frontpage .fp-central { padding: 12px 14px; }
+.frontpage .fp-central-heading { margin-bottom: 6px; }
+.frontpage .fp-central-heading .eyebrow { margin-bottom: 2px; }
+.frontpage .fp-central-heading h2 { font-size: 18px; }
+.frontpage .fp-grid { gap: 4px 12px; }
+.frontpage .fp-grid > .fp-col-cabecera { padding: 6px 10px; gap: 4px; }
+.frontpage .fp-nombre h3 { font-size: 18px; }
+.frontpage .fp-franja { padding-top: 3px; }
+.frontpage .fp-celda { padding: 3px 6px; }
+.frontpage .fp-check { flex-basis: 40px; width: 40px; height: 40px; font-size: 22px; border-radius: 11px; }
+
+.fp-desayuno { padding: 8px 14px 10px; }
+.fp-desayuno .fp-desayuno-heading { margin-bottom: 6px; }
+.fp-desayuno .fp-desayuno-heading h2 { font-size: 16px; }
+.fp-desayuno .breakfast-cambiar { min-height: 30px; padding: 0.15rem 0.7rem; }
+.fp-desayuno-grid { display: grid; gap: 4px 12px; }
+.fp-desayuno-col { min-width: 0; padding: 6px 8px; border: 1px solid #e3ece4; border-radius: 12px; background: #f8faf8; }
+.fp-desayuno-nombre { display: flex; align-items: center; gap: 6px; margin: 0 0 5px; color: #21362c; font-size: 14px; }
+.fp-desayuno-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.fp-desayuno-chip {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 32px; padding: 3px 9px;
+  border: 1px solid #d5e0d7; border-radius: 999px; background: #fff; color: #3d5246; cursor: pointer;
+  font-size: 12.5px; font-weight: 600; line-height: 1.2; text-align: left;
+}
+.fp-desayuno-chip:hover { border-color: #8fbf9d; background: #f6faf6; }
+.fp-desayuno-chip.chosen, .fp-desayuno-chip.chosen:hover { border-color: #2f7d4c; background: #dff2e4; color: #1d5233; font-weight: 800; box-shadow: inset 0 0 0 1px #2f7d4c; }
+.fp-desayuno-chip-texto { min-width: 0; white-space: nowrap; }
+.fp-desayuno-check { color: #2f7d4c; font-weight: 800; }
+.fp-desayuno-resumen { margin: 0; font-size: 13px; color: #3d5246; line-height: 1.3; }
+.fp-desayuno-resumen .fp-desayuno-elegido { font-weight: 700; color: #1d5233; }
+
+.frontpage .fp-rail { gap: 8px; }
+.frontpage .fp-rail-bloque { padding: 8px 12px 10px; }
+.frontpage .fp-rail .section-heading { margin-bottom: 6px; }
+.frontpage .fp-rail .section-heading h2 { font-size: 15px; }
+.frontpage .fp-rail .daily-reset-button { min-height: 30px; padding: 4px 10px; }
+.frontpage .fp-rail .empty-note { margin: 2px 0; }
+.frontpage .today-meals { gap: 6px; margin: 2px 0 6px; }
+.frontpage .today-meal { padding: 5px 8px; }
+.frontpage .today-meals-destacado .today-meal.is-focus strong { font-size: 1.1rem; }
+.frontpage .fp-almuerzo { margin-bottom: 6px; padding: 4px 8px; }
+.frontpage .fp-semana-cenas { margin-top: 4px; }
+.frontpage .fp-brain .brain-alertas { padding: 8px 12px 10px; }
+.frontpage .fp-brain .brain-lista li { padding: 6px 0; }
+
+.frontpage .fp-inferior { gap: 6px; margin-top: 8px; padding: 8px 12px; }
+.frontpage .fp-recompensas-cabecera { margin-bottom: 6px; }
+.frontpage .fp-reward-lista { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; }
+.frontpage .fp-reward { padding: 4px 8px; }
+.frontpage .fp-reward .redeem-button { min-height: 32px; padding: 4px 9px; }
+.frontpage .fp-adultos { padding-top: 6px; }
+.frontpage .fp-adultos .reset-button { padding: 6px 10px; }
+.frontpage .app-footer { padding: 4px 0 8px; }
+
+@media (max-width: 620px) {
+  .frontpage { padding-top: 6px; }
+  .frontpage .fp-cabecera { padding: 5px 8px; margin-bottom: 6px; }
+  .frontpage .fp-central { padding: 8px 6px; }
+  .frontpage .fp-grid { gap: 4px 6px; }
+  .fp-desayuno { padding: 6px; }
+  .fp-desayuno-grid { gap: 4px 6px; }
+  .fp-desayuno-col { padding: 5px; }
+  .fp-desayuno-nombre { font-size: 13px; margin-bottom: 4px; }
+  .fp-desayuno-chips { gap: 4px; }
+  .fp-desayuno-chip-texto { white-space: normal; }
+  .fp-desayuno-chip { min-height: 34px; padding: 3px 7px; font-size: 11.5px; }
+  .fp-desayuno-resumen { font-size: 12px; }
+  .frontpage .fp-inferior { padding: 8px; }
+}
