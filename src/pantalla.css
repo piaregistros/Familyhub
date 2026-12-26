@@ -95,3 +95,14 @@ html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
 .pantalla-compra h2 small { white-space: nowrap; }
 
 .pantalla-almuerzo-cole { margin: 4px 0 6px; padding: 6px 10px; border-radius: 10px; background: #fff4d6; font-size: clamp(14px, 1.5vw, 20px); }
+
+.pantalla-brain { position: fixed; left: 1.5vw; bottom: 1.2vh; z-index: 2; max-width: 38vw; padding: 1vh 1vw; border-radius: 1.4vh; background: #1c2e26ee; border: 0.15vh solid #3b5648; box-shadow: 0 0.6vh 1.6vh #0006; }
+.pantalla-brain h2 { margin: 0 0 0.6vh; font-size: 2vh; }
+.pantalla-brain ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45vh; }
+.pantalla-brain li { display: grid; grid-template-columns: auto 1fr; gap: 0.2vh 0.6vw; align-items: baseline; font-size: 2vh; }
+.pantalla-brain small { grid-column: 2; color: #b9c9bf; font-size: 1.6vh; }
+.pantalla-brain .brain-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pantalla-brain .brain-urgencia { font-size: 1.5vh; padding: 0.15vh 0.5vw; }
+.pantalla-brain .brain-urgencia-alta { background: #8a3b2e; color: #fff; }
+.pantalla-brain .brain-urgencia-media { background: #8a6a2b; color: #fff; }
+.pantalla-brain .brain-urgencia-baja { background: #3b5648; color: #eaf6ee; }

@@ -5,6 +5,8 @@ import { disponibilidad, textoLimite } from '../lib/recompensas';
 import { focoComida } from '../lib/comidas';
 import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, tareasDeHoy } from '../lib/dia';
 import Agenda from './Agenda';
+import { TarjetaAlertasBrain } from './AlertasBrain';
+import { useAlertasBrain } from '../lib/useAlertasBrain';
 
 interface Props {
   estado: Estado;
@@ -20,6 +22,7 @@ interface Props {
 const ETIQUETA_FRANJA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' } as const;
 
 export default function Resumen(props: Props) {
+  const alertasBrain = useAlertasBrain();
   const { estado, seleccionado, onSeleccionar } = props;
   const { disposicion } = estado;
   const visibles = estado.miembros.filter((m) => seleccionado === 'todos' || m.id === seleccionado);
@@ -282,6 +285,8 @@ export default function Resumen(props: Props) {
           </div>
         </section>
       </div>
+
+      <TarjetaAlertasBrain datos={alertasBrain} variante="resumen" />
 
       <footer className="app-footer">Hecho con cariño para la familia <span aria-hidden="true">💛</span></footer>
     </div>

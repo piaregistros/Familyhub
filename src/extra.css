@@ -166,3 +166,15 @@ button:focus:not(:focus-visible) { outline: none; }
 }
 .day-mode-button.selected { background: #2b4a39; border-color: #2b4a39; color: #fff; }
 @media (max-width: 600px) { .today-meals { grid-template-columns: 1fr; } }
+
+.brain-alertas { margin: 0 0 19px; }
+.brain-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.brain-lista li { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid #eef2ee; }
+.brain-lista li:first-child { border-top: 0; padding-top: 0; }
+.brain-lista strong { display: block; color: #263b30; }
+.brain-lista small, .brain-aviso { color: #6d7c72; font-size: 13px; }
+.brain-aviso { margin: 0; }
+.brain-urgencia { display: inline-block; min-width: 52px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-align: center; }
+.brain-urgencia-alta { background: #f8d7d2; color: #8a2f24; }
+.brain-urgencia-media { background: #fde8c8; color: #8a5a12; }
+.brain-urgencia-baja { background: #eef1ef; color: #5c6b62; }

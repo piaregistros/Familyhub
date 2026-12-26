@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import agenda_ics, auth, config, copias, estado, ia_menu, menu, reglas, reloj, seed_platos, turnos
+from . import agenda_ics, auth, brain_bridge, config, copias, estado, ia_menu, menu, reglas, reloj, seed_platos, turnos
 from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
@@ -595,6 +595,23 @@ def ver_pantalla(conn: sqlite3.Connection = Depends(get_conn)):
             "articulos": [a["nombre"] for a in compra["articulos"] if not a["comprado"]][:12],
         },
     }
+
+
+
+# --------------------------------------------------------------------------- puente Brain
+
+
+@app.get("/api/brain/alertas")
+def alertas_brain(
+    dias: int = Query(30, ge=1, le=365),
+    tipo: str = Query("todos"),
+    refrescar: bool = Query(False),
+):
+    """Próximos vencimientos y garantías de Brain. El token nunca se devuelve al navegador."""
+    modo = (tipo or "todos").strip().lower()
+    if modo not in brain_bridge.TIPOS:
+        return JSONResponse({"detail": "tipo debe ser todos, vencimiento o garantia"}, status_code=422)
+    return brain_bridge.obtener_alertas(dias=dias, tipo=modo, refrescar=refrescar)
 
 
 # --------------------------------------------------------------------------- interfaz (SPA)

@@ -1,5 +1,6 @@
 // Cliente de la API. Todas las escrituras llevan la cabecera X-Familyhub (protección CSRF del backend).
 import type { Canje, Disposicion, Estado, ModoDia, ListaCompra, MenuSemana, Momento, Movimiento, Opcion, Pantalla, Plato, PropuestaMenu } from './types/family';
+import type { AlertasBrain } from './lib/alertasBrain';
 
 export class ApiError extends Error {
   status: number;
@@ -112,4 +113,5 @@ export const api = {
   modoDia: (modo: ModoDia) => peticion<Ok & { modo_dia: ModoDia; tipo_dia_hoy: string }>('PUT', '/api/modo-dia', { modo_dia: modo }),
 
   pantalla: () => peticion<Pantalla>('GET', '/api/pantalla'),
+  alertasBrain: () => peticion<AlertasBrain>('GET', '/api/brain/alertas?dias=30&tipo=todos'),
 };
