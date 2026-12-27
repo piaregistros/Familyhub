@@ -174,3 +174,8 @@ html:has(.pantalla), body:has(.pantalla) { overflow: hidden; height: 100%; }
 .pp-rush .rush-persona { font-size: 1.9vh; padding: 0.2vh 0.7vw; }
 .pp-rush .rush-tiempo { font-size: 4.6vh; }
 .pp-rush .rush-mensaje { font-size: 1.8vh; margin-top: 0.4vh; }
+.pp-rush .rush-reloj { flex-direction: row; align-items: center; gap: 1vw; }
+.pp-rush .rush-acciones { flex-wrap: nowrap; }
+.pp-rush .rush-btn { min-height: 5.2vh; padding: 0.6vh 1.3vw; font-size: 2.2vh; white-space: nowrap; }
+.pp-rush .rush-btn:focus-visible { outline: 0.4vh solid #fff; outline-offset: 0.3vh; }
+.pp-rush-error { margin: 0; font-size: 1.8vh; color: #ffd9a8; }

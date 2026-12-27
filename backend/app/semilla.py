@@ -53,7 +53,7 @@ TAREAS_NINO = [
     ("deberes", "Deberes del cole", "tarde", 20),
     ("recoger", "Recoger la habitación", "tarde", 15),
     ("mochila", "Preparar la mochila para mañana", "noche", 10),
-    ("dientes-n", "Lavarse los dientes antes de dormir", "noche", 5),
+    ("dientes-n", "Lavarse los dientes", "noche", 5),
 ]
 
 # Tareas que solo tocan en días de cole (tipo_dia = «cole»).

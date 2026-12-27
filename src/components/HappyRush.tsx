@@ -27,8 +27,8 @@ export default function HappyRush({ rush, recibidoEn, variante, onEmpezar, onCom
   const restante = restanteLocal(rush, recibidoEn, Math.max(ahora, recibidoEn));
   const agotado = rush.estado === 'en_curso' && restante <= 0;
   const estado = agotado ? 'expirado' : rush.estado;
-  const soloLectura = variante === 'pantalla';
-  const pref = soloLectura ? 'pp' : 'fp';
+  // En /pantalla se puede iniciar, completar y reiniciar el Happy Rush, pero no editar tareas (eso pide PIN).
+  const pref = variante === 'pantalla' ? 'pp' : 'fp';
 
   let mensaje = '';
   if (estado === 'completado') {
@@ -55,8 +55,7 @@ export default function HappyRush({ rush, recibidoEn, variante, onEmpezar, onCom
       </div>
       <div className="rush-reloj">
         <div className="rush-tiempo" role="timer" aria-label={`Quedan ${formatoReloj(restante)}`}>{formatoReloj(estado === 'completado' ? 0 : restante)}</div>
-        {!soloLectura && (
-          <div className="rush-acciones">
+        <div className="rush-acciones">
             {estado === 'en_curso' ? (
               <>
                 <button type="button" className="rush-btn rush-btn-ok" onClick={onCompletar}>✓ Completado</button>
@@ -73,8 +72,7 @@ export default function HappyRush({ rush, recibidoEn, variante, onEmpezar, onCom
             {onEditar && (
               <button type="button" className="rush-btn rush-btn-sec" onClick={onEditar} title="Pide PIN de adulto" aria-label="Editar tareas del Happy Rush">✏️</button>
             )}
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );
