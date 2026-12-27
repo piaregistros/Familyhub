@@ -53,7 +53,7 @@ TAREAS_NINO = [
     ("deberes", "Deberes del cole", "tarde", 20),
     ("recoger", "Recoger la habitación", "tarde", 15),
     ("mochila", "Preparar la mochila para mañana", "noche", 10),
-    ("dientes-n", "Lavarse los dientes antes de dormir", "noche", 5),
+    ("dientes-n", "Lavarse los dientes", "noche", 5),
 ]
 
 # Tareas que solo tocan en días de cole (tipo_dia = «cole»).
@@ -197,6 +197,9 @@ def marcar_platos_rapidos(conn: sqlite3.Connection) -> int:
 def sembrar_si_vacia(conn: sqlite3.Connection, modo: str) -> bool:
     """Carga la semilla solo una vez, en una base de datos nueva. Devuelve True si cargó algo."""
     if leer_meta(conn, "semilla") is not None:
+        from .familystars import asegurar_iniciales
+
+        asegurar_iniciales(conn)
         return False
     hay_datos = conn.execute("SELECT 1 FROM miembro LIMIT 1").fetchone()
     if not hay_datos:
@@ -211,4 +214,7 @@ def sembrar_si_vacia(conn: sqlite3.Connection, modo: str) -> bool:
         marcar_platos_rapidos(conn)
         asegurar_almuerzos_base(conn)
     escribir_meta(conn, "semilla", modo if not hay_datos else "existente")
+    from .familystars import asegurar_iniciales
+
+    asegurar_iniciales(conn)  # metas de estrellas de ejemplo y tareas del Happy Rush
     return not hay_datos

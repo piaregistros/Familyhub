@@ -338,11 +338,21 @@ def _m4_almuerzos_y_catalogo(conn: sqlite3.Connection) -> None:
     asegurar_almuerzos_base(conn)
 
 
+def _m5_familystars(conn: sqlite3.Connection) -> None:
+    """FamilyStars: meta de estrellas canjeable por niño (enlace a una recompensa propia) y Happy Rush.
+    Solo añade tablas; los puntos siguen viviendo únicamente en `movimiento`."""
+    from .familystars import asegurar_iniciales, crear_tablas
+
+    crear_tablas(conn)
+    asegurar_iniciales(conn)
+
+
 MIGRACIONES: list[Callable[[sqlite3.Connection], None]] = [
     _m1_inicial,
     _m2_menu_y_compra,
     _m3_tipo_dia,
     _m4_almuerzos_y_catalogo,
+    _m5_familystars,
 ]
 
 

@@ -17,7 +17,7 @@ def test_semilla_marca_deberes_y_mochila_como_cole(conn):
     assert tipos["t-laura-mochila"] == "cole"
     assert tipos["t-alvaro-deberes"] == "cole"
     assert tipos["t-laura-cama"] == "todos"
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == db.version_esquema() == 4
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == db.version_esquema() == 5
 
 
 def test_migracion_3_desde_version_2(tmp_path, monkeypatch):

@@ -70,7 +70,7 @@ describe('construirParalelo', () => {
       ['Deberes del cole', 'tarde'],
       ['Recoger la habitación', 'tarde'],
       ['Preparar la mochila para mañana', 'noche'],
-      ['Lavarse los dientes antes de dormir', 'noche'],
+      ['Lavarse los dientes', 'noche'],
     ];
     return base.flatMap(([titulo, franja], i) => [
       t('laura', titulo, franja, i, hechaLaura.includes(titulo)),
@@ -142,7 +142,7 @@ describe('construirParalelo', () => {
 
   it('las completadas se quedan en su sitio y la alineación no cambia', () => {
     const antes = construirParalelo([laura, alvaro], semilla());
-    const despues = construirParalelo([laura, alvaro], semilla(['Hacer la cama', 'Deberes del cole'], ['Lavarse los dientes']));
+    const despues = construirParalelo([laura, alvaro], semilla(['Hacer la cama', 'Deberes del cole'], ['Deberes del cole']));
     expect(vista(despues.filas)).toEqual(vista(antes.filas));
     expect(despues.filas[0].celdas[0]?.hecha).toBe(true);
     expect(despues.filas[0].celdas[1]?.hecha).toBe(false);

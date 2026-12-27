@@ -7,7 +7,7 @@ import MenuSemanal from './components/MenuSemanal';
 import PinDialog from './components/PinDialog';
 import Resumen from './components/Resumen';
 import { leerDatosAntiguos, marcarTratados } from './lib/navegador';
-import type { Estado, Miembro, Tarea } from './types/family';
+import type { MetaEstrellas, Estado, Miembro, Tarea } from './types/family';
 import './App.css';
 import './extra.css';
 
@@ -24,6 +24,7 @@ const SONDEO_MS = 15_000;
 
 export default function App() {
   const [estado, setEstado] = useState<Estado | null>(null);
+  const [recibidoEn, setRecibidoEn] = useState(() => Date.now());
   const [errorCarga, setErrorCarga] = useState('');
   const [vista, setVistaEstado] = useState<Vista>(() => vistaDeRuta(window.location.pathname));
   const [semanaCompra, setSemanaCompra] = useState<string | null>(null);
@@ -56,6 +57,7 @@ export default function App() {
       const nuevo = await api.estado(semanaRef.current ?? undefined);
       estadoRef.current = nuevo;
       setEstado(nuevo);
+      setRecibidoEn(Date.now());
       setErrorCarga('');
     } catch (e) {
       setErrorCarga(e instanceof Error ? e.message : 'No se pudo cargar Family Hub.');
@@ -182,6 +184,34 @@ export default function App() {
     await cargar();
   };
 
+  const editarMeta = (meta: MetaEstrellas, plan: string, coste: number) => {
+    void conAdulto(() => api.editarMetaEstrellas(meta.miembro_id, { plan, meta: coste }), `Meta de ${meta.nombre} guardada.`);
+  };
+  const canjearMeta = (meta: MetaEstrellas) => {
+    if (!window.confirm(`¿Canjear «${meta.plan}» para ${meta.nombre} por ${meta.meta} estrellas?`)) return;
+    void conAdulto(() => api.canjearMetaEstrellas(meta.miembro_id), `${meta.nombre} ha canjeado «${meta.plan}». ¡A disfrutar!`);
+  };
+  const accionRush = async (accion: 'empezar' | 'completar' | 'reiniciar') => {
+    try {
+      if (accion === 'empezar') await api.empezarRush();
+      else if (accion === 'reiniciar') await api.reiniciarRush();
+      else {
+        const r = await api.completarRush();
+        const hr = r.happy_rush;
+        if (hr.a_tiempo === false) setAviso({ mensaje: 'Se acabó el tiempo. No pasa nada: podéis volver a intentarlo.', tipo: 'success' });
+        else if (hr.premiados && hr.premiados.length > 0) setAviso({ mensaje: '¡Happy Rush completado! +1 ★ para cada niño.', tipo: 'success' });
+        else setAviso({ mensaje: '¡Happy Rush completado! La estrella de esta comida ya estaba dada.', tipo: 'success' });
+      }
+    } catch (e) {
+      avisarError(e);
+    }
+    await cargar();
+  };
+  const editarRush = (tareas: Record<string, string>) => {
+    void conAdulto(() => api.editarTareasRush(tareas), 'Tareas del Happy Rush guardadas.');
+  };
+  const pedirEditarRush = async () => estadoRef.current?.adulto || pedirPin('Editar las metas y el Happy Rush es solo para adultos.');
+
   const canjear = (recompensaId: string, miembro: Miembro) => {
     const r = estadoRef.current?.recompensas.find((x) => x.id === recompensaId);
     if (!r || !window.confirm(`¿Canjear «${r.titulo}» para ${miembro.nombre} por ${r.coste} puntos?`)) return;
@@ -271,6 +301,12 @@ export default function App() {
             onSemana={cambiarSemana}
             onNavegar={(destino) => { if (destino === 'config') void abrirConfig(); else setVista(destino); }}
             onPinAdulto={() => { if (!estadoRef.current?.adulto) void pedirPin('Escribe el PIN de adulto para activar el modo adulto.'); }}
+            recibidoEn={recibidoEn}
+            onEditarMeta={editarMeta}
+            onCanjearMeta={canjearMeta}
+            onRush={(a) => void accionRush(a)}
+            onEditarRush={editarRush}
+            onPedirEditarRush={pedirEditarRush}
             onAjusteManual={() => {
               void (async () => {
                 if (estadoRef.current?.adulto || (await desbloquearAdulto())) setVista('historial');

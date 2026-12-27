@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Body, Depends, FastAPI, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import agenda_ics, auth, brain_bridge, config, copias, estado, ia_menu, menu, reglas, reloj, seed_platos, turnos
+from . import agenda_ics, auth, brain_bridge, config, copias, familystars, estado, ia_menu, menu, reglas, reloj, seed_platos, turnos
 from .db import conectar, migrar, revision, transaccion, version_esquema
 from .semilla import sembrar_si_vacia
 
@@ -594,8 +594,53 @@ def ver_pantalla(conn: sqlite3.Connection = Depends(get_conn)):
             "pendientes": compra["pendientes"],
             "articulos": [a["nombre"] for a in compra["articulos"] if not a["comprado"]][:12],
         },
+        "estrellas": familystars.metas(conn),
+        "happy_rush": familystars.estado_rush(conn),
     }
 
+
+
+# --------------------------------------------------------------------------- FamilyStars
+
+
+@app.put("/api/estrellas/{miembro_id}")
+def cambiar_meta_estrellas(miembro_id: str, datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(meta=familystars.editar_meta(conn, miembro_id, datos))
+
+
+@app.post("/api/estrellas/{miembro_id}/canjear")
+def canjear_meta_estrellas(miembro_id: str, conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(**familystars.canjear_meta(conn, miembro_id))
+
+
+@app.put("/api/happy-rush/tareas")
+def cambiar_tareas_rush(datos: dict = Body(...), conn: sqlite3.Connection = Depends(requiere_adulto)):
+    with transaccion(conn):
+        return _ok(personas=familystars.editar_rush(conn, datos))
+
+
+# Arrancar, completar y reiniciar el temporizador lo puede hacer cualquiera en casa (como marcar una tarea):
+# el premio está limitado por el servidor a una vez por comida y nunca resta estrellas.
+
+
+@app.post("/api/happy-rush/empezar")
+def empezar_rush(conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        return _ok(happy_rush=familystars.empezar_rush(conn))
+
+
+@app.post("/api/happy-rush/completar")
+def completar_rush(conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        return _ok(happy_rush=familystars.completar_rush(conn))
+
+
+@app.post("/api/happy-rush/reiniciar")
+def reiniciar_rush(conn: sqlite3.Connection = Depends(get_conn)):
+    with transaccion(conn):
+        return _ok(happy_rush=familystars.reiniciar_rush(conn))
 
 
 # --------------------------------------------------------------------------- puente Brain

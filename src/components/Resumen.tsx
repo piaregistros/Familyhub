@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { Estado, ListaCompra, MenuSemana, Miembro, Tarea } from '../types/family';
+import type { Estado, ListaCompra, MenuSemana, MetaEstrellas, Miembro, Tarea } from '../types/family';
+import { idsMetas } from '../lib/familystars';
+import HappyRush from './HappyRush';
+import { DialogoMeta, DialogoRush } from './DialogoMeta';
 import { diasDeSemana, DIAS_CORTOS, formatoCorto, formatoLargo, sumarDias } from '../lib/fechas';
 import { disponibilidad, textoLimite } from '../lib/recompensas';
 import { ETIQUETA_FOCO, focoComida, modoDesayuno } from '../lib/comidas';
@@ -26,6 +29,13 @@ interface Props {
   onNavegar: (destino: DestinoNav) => void;
   onPinAdulto: () => void;
   onAjusteManual: () => void;
+  /** Momento en que se recibió el estado (para el temporizador del Happy Rush). */
+  recibidoEn?: number;
+  onEditarMeta?: (meta: MetaEstrellas, plan: string, coste: number) => void;
+  onCanjearMeta?: (meta: MetaEstrellas) => void;
+  onRush?: (accion: 'empezar' | 'completar' | 'reiniciar') => void;
+  onEditarRush?: (tareas: Record<string, string>) => void;
+  onPedirEditarRush?: () => Promise<boolean>;
 }
 
 export default function Resumen(props: Props) {
@@ -62,6 +72,20 @@ export default function Resumen(props: Props) {
   const selectorDesayunoAbierto = modoDes === 'manana' || editarDesayuno;
   const desayunosMostrados = modoDes === 'manana' ? (estado.desayunos_manana ?? {}) : estado.desayunos;
   const fechaDesayuno = modoDes === 'manana' ? fechaManana : estado.hoy;
+
+  const [metaEditando, setMetaEditando] = useState<MetaEstrellas | null>(null);
+  const [rushEditando, setRushEditando] = useState(false);
+  const metasNinos = idsMetas(estado.estrellas);
+  const editarMeta = (meta: MetaEstrellas) => {
+    void (async () => {
+      if (!props.onPedirEditarRush || (await props.onPedirEditarRush())) setMetaEditando(meta);
+    })();
+  };
+  const editarRush = () => {
+    void (async () => {
+      if (!props.onPedirEditarRush || (await props.onPedirEditarRush())) setRushEditando(true);
+    })();
+  };
 
   const [diaCena, setDiaCena] = useState<string | null>(null);
   const [verSemana, setVerSemana] = useState(false);
@@ -128,7 +152,8 @@ export default function Resumen(props: Props) {
             </div>
             <button className="daily-reset-button" type="button" onClick={props.onReiniciar} title="Pide PIN de adulto">↻ Reiniciar hoy</button>
           </div>
-          <TareasParalelo paralelo={paralelo} onMarcar={props.onMarcar} franjaActual={franjaActual} variante="resumen" />
+          <TareasParalelo paralelo={paralelo} onMarcar={props.onMarcar} franjaActual={franjaActual} variante="resumen"
+            estrellas={estado.estrellas} onEditarMeta={props.onEditarMeta ? editarMeta : undefined} onCanjearMeta={props.onCanjearMeta} />
         </section>
 
         <section className={`panel breakfast-panel fp-desayuno` + (selectorDesayunoAbierto ? '' : ' breakfast-compact')} aria-labelledby="breakfast-title" hidden={!disposicion.visibles.desayuno}>
@@ -257,6 +282,12 @@ export default function Resumen(props: Props) {
         </aside>
       </div>
 
+      {estado.happy_rush && (
+        <HappyRush rush={estado.happy_rush} recibidoEn={props.recibidoEn ?? 0} variante="resumen"
+          onEmpezar={() => props.onRush?.('empezar')} onCompletar={() => props.onRush?.('completar')}
+          onReiniciar={() => props.onRush?.('reiniciar')} onEditar={props.onEditarRush ? editarRush : undefined} />
+      )}
+
       <section className="fp-inferior" aria-label="Recompensas y accesos de adultos">
         <div className="fp-recompensas" id="recompensas" hidden={!disposicion.visibles.recompensas}>
           <div className="fp-recompensas-cabecera">
@@ -279,7 +310,7 @@ export default function Resumen(props: Props) {
             </p>
           )}
           <div className="fp-reward-lista">
-            {estado.recompensas.map((r) => {
+            {estado.recompensas.filter((r) => !metasNinos.has(r.id)).map((r) => {
               const disp = adultoSel
                 ? { puede: false, motivo: 'Para los niños' }
                 : miembroSel ? disponibilidad(r, miembroSel) : { puede: false, motivo: 'Elige quién canjea' };
@@ -309,6 +340,14 @@ export default function Resumen(props: Props) {
         </nav>
       </section>
 
+      {metaEditando && (
+        <DialogoMeta meta={metaEditando} onCerrar={() => setMetaEditando(null)}
+          onGuardar={(plan, meta) => { props.onEditarMeta?.(metaEditando, plan, meta); setMetaEditando(null); }} />
+      )}
+      {rushEditando && estado.happy_rush && (
+        <DialogoRush personas={estado.happy_rush.personas} onCerrar={() => setRushEditando(false)}
+          onGuardar={(tareas) => { props.onEditarRush?.(tareas); setRushEditando(false); }} />
+      )}
       <footer className="app-footer">Hecho con cariño para la familia <span aria-hidden="true">💛</span></footer>
     </div>
   );

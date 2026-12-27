@@ -35,8 +35,8 @@ def _v3(tmp_path, monkeypatch, nombre="v3.db"):
 
 def test_migracion_4_desde_v3_conserva_datos(tmp_path, monkeypatch):
     c = _v3(tmp_path, monkeypatch)
-    assert migrar(c) == 4
-    assert migrar(c) == 4
+    assert migrar(c) == 5
+    assert migrar(c) == 5
     assert c.execute("SELECT opcion_id FROM cena WHERE fecha = '2026-12-16'").fetchone()[0] == "c-pizza"
     assert c.execute("SELECT opcion_id FROM comida WHERE fecha = '2026-12-19'").fetchone()[0] == "p-propio"
     assert c.execute("SELECT opcion_id FROM comida_persona WHERE fecha = '2026-12-16'").fetchone()[0] == "c-tortilla"

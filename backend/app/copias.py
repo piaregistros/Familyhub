@@ -32,6 +32,10 @@ TABLAS = [
     "presencia",
     "compra_manual",
     "compra_estado",
+    "estrella_meta",
+    "happy_rush_persona",
+    "happy_rush_sesion",
+    "happy_rush_premio",
 ]
 META_EXPORTABLE = ("disposicion", "modo_dia")
 
@@ -104,6 +108,10 @@ def importar(conn: sqlite3.Connection, copia: dict[str, Any]) -> dict[str, int]:
                 escribir_meta(conn, clave, valor)
     finally:
         escribir_meta(conn, "restaurando", "0")
+    # Copia anterior a FamilyStars: cada niño recupera su meta de ejemplo y el Happy Rush sus tareas.
+    from .familystars import tras_importar
+
+    tras_importar(conn)
     subir_revision(conn)
     return cuentas
 

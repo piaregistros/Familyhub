@@ -4,6 +4,7 @@ import { focoComida } from '../lib/comidas';
 import { ETIQUETA_TIPO_DIA, ICONO_TIPO_DIA, franjaRutinaActual } from '../lib/dia';
 import { construirParalelo } from '../lib/tareasParalelo';
 import TareasParalelo from './TareasParalelo';
+import HappyRush from './HappyRush';
 import { formatoCorto, formatoLargo } from '../lib/fechas';
 import { describirComida, textoComensales } from '../lib/menu';
 import type { ComidaDia, Momento, Pantalla as Datos } from '../types/family';
@@ -20,15 +21,30 @@ export default function Pantalla() {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [sinConexion, setSinConexion] = useState(false);
   const [reloj, setReloj] = useState(() => new Date());
+  const [recibidoEn, setRecibidoEn] = useState(() => Date.now());
+  const [errorRush, setErrorRush] = useState('');
 
   const cargar = useCallback(async () => {
     try {
       setDatos(await api.pantalla());
+      setRecibidoEn(Date.now());
       setSinConexion(false);
     } catch {
       setSinConexion(true);
     }
   }, []);
+
+  const accionRush = async (accion: 'empezar' | 'completar' | 'reiniciar') => {
+    try {
+      if (accion === 'empezar') await api.empezarRush();
+      else if (accion === 'completar') await api.completarRush();
+      else await api.reiniciarRush();
+      setErrorRush('');
+    } catch (e) {
+      setErrorRush(e instanceof Error ? e.message : 'No se pudo actualizar el Happy Rush');
+    }
+    await cargar();
+  };
 
   useEffect(() => {
     // En diferido: evita renders en cascada al montar (regla react-hooks/set-state-in-effect).
@@ -114,7 +130,13 @@ export default function Pantalla() {
 
       <div className={`pantalla-cuerpo ${hayAgenda ? 'con-agenda' : 'sin-agenda'}`}>
         <section className="pantalla-bloque pantalla-rutinas" aria-label="Rutinas de hoy">
-          <TareasParalelo paralelo={paralelo} soloLectura franjaActual={franjaActual} variante="pantalla" />
+          <TareasParalelo paralelo={paralelo} soloLectura franjaActual={franjaActual} variante="pantalla" estrellas={datos.estrellas} />
+          {datos.happy_rush && (
+            <HappyRush rush={datos.happy_rush} recibidoEn={recibidoEn} variante="pantalla"
+              onEmpezar={() => void accionRush('empezar')} onCompletar={() => void accionRush('completar')}
+              onReiniciar={() => void accionRush('reiniciar')} />
+          )}
+          {errorRush && <p className="pp-rush-error" role="status">{errorRush}</p>}
         </section>
 
         <section className={`pantalla-bloque pantalla-comidas foco-${foco}`} aria-label="Comidas de hoy">
